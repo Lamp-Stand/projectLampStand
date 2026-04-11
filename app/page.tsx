@@ -48,7 +48,7 @@ const Page = () => {
 
 
   return (
-    <div className="mx-7 mt-7">
+    <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
       <Image
         src="/logo.svg"
         alt="logo"
@@ -94,7 +94,7 @@ const Page = () => {
             </button>
           </div>
 
-          <div className="text-[#535353] text-lg mt-60 text-center">
+          <div className="text-[#535353] text-lg mt-auto pt-10 mb-8 text-center">
             By clicking ‘continue’, you agree to our{" "}
             <span className="underline text-[#464646]">
               terms and conditions
@@ -140,7 +140,7 @@ const Page = () => {
             </button>
           </div>
 
-          <div className="mt-50">
+          <div className="mt-auto pt-10 mb-8">
             <Button
               text="Continue"
               isDisabled={code.some((digit) => !digit)}
