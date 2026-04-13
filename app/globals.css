@@ -1,26 +1,92 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ─── Lampstand Design System ─────────────────────────────────────────────────*/
+
+@theme {
+  /* Colors ----------------------------------------------------------------- */
+
+  /* Brand */
+  --color-primary: #335e78; /* main brand steel-blue: headings, active nav, buttons, progress */
+  --color-primary-light: #e7f6ff; /* tint for badges / tags */
+
+  /* Backgrounds */
+  --color-background: #fcfcfc; /* primary page background */
+  --color-surface: #ffffff; /* cards, input fields */
+  --color-surface-dark: #1e1e1e; /* dark cards, featured tiles */
+  --color-ink: #0f0f0f; /* status bar, deepest dark */
+
+  /* Text */
+  --color-text-heading: #335e78; /* same as primary — headings */
+  --color-text-body: #535353; /* standard body copy */
+  --color-text-muted: #828282; /* secondary / supporting text */
+  --color-text-dark: #464646; /* emphasis within body copy */
+  --color-text-inverse: #fcfcfc; /* text on dark surfaces */
+
+  /* Borders / Dividers */
+  --color-border: #d8d8d8; /* input field borders */
+  --color-border-subtle: #d9d9d9; /* button outlines */
+
+  /* Fills */
+  --color-muted: #828282; /* disabled button fill */
+  --color-progress-bg: #ededed; /* progress bar track */
+  --color-avatar-bg: #e6e6e6; /* default avatar background */
+
+  /* Typography ------------------------------------------------------------- */
+
+  --font-sans: var(--font-inter), sans-serif;    /* primary: titles, forms, buttons */
+  --font-display: var(--font-roboto), sans-serif; /* secondary: nav labels, welcome text */
+
+  /* Font sizes (px values taken directly from Figma) */
+  --text-2xs: 0.625rem; /* 10px — notification badge numbers */
+  --text-xs: 0.6875rem; /* 11px — tags, captions, streak labels */
+  --text-sm: 0.75rem; /* 12px — input placeholders, subtitles, nav labels */
+  --text-base: 0.875rem; /* 14px — buttons, body copy */
+  --text-md: 1rem; /* 16px — section headings */
+  --text-lg: 1.25rem; /* 20px — large stat numbers */
+
+  /* Line heights (matching Figma) */
+  --leading-tight: 0.875rem; /* 14px */
+  --leading-snug: 1rem; /* 16px */
+  --leading-normal: 1.125rem; /* 18px */
+  --leading-relaxed: 1.25rem; /* 20px */
+  --leading-loose: 1.375rem; /* 22px */
+  --leading-xl: 1.5rem; /* 24px */
+
+  /* Font weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Border radius ---------------------------------------------------------- */
+  --radius-xs: 0.25rem; /* 4px  — small cards, recommended tiles */
+  --radius-sm: 0.375rem; /* 6px  — input fields */
+  --radius-md: 0.5rem; /* 8px  — primary buttons, main cards */
+  --radius-lg: 0.625rem; /* 10px — bar indicator */
+  --radius-xl: 1.25rem; /* 20px — time display pill */
+  --radius-full: 2.5rem; /* 40px — avatars */
+
+  /* Spacing (Figma gaps / padding) ---------------------------------------- */
+  --spacing-1: 0.25rem; /* 4px  */
+  --spacing-1h: 0.375rem; /* 6px  */
+  --spacing-2: 0.4375rem; /* 7px  */
+  --spacing-3: 0.5rem; /* 8px  */
+  --spacing-4: 0.625rem; /* 10px */
+  --spacing-5: 0.75rem; /* 12px */
+  --spacing-6: 1rem; /* 16px */
+  --spacing-7: 1.0625rem; /* 17px */
+  --spacing-8: 1.25rem; /* 20px */
+  --spacing-9: 1.3125rem; /* 21px */
+
+  /* Shadows --------------------------------------------------------------- */
+  --shadow-nav: 0px -1px 4px 0px rgba(78, 78, 78, 0.20); /* bottom nav bar */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* ─── Base styles ─────────────────────────────────────────────────────────── */
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-background);
+  color: var(--color-text-body);
+  font-family: var(--font-sans);
+  /* Prevent content from being scrolled under the fixed bottom nav on mobile */
+  overscroll-behavior-y: none;
 }
