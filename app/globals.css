@@ -33,8 +33,10 @@
 
   /* Typography ------------------------------------------------------------- */
 
-  --font-sans: var(--font-inter), sans-serif;    /* primary: titles, forms, buttons */
-  --font-display: var(--font-roboto), sans-serif; /* secondary: nav labels, welcome text */
+  --font-sans:
+    var(--font-inter), sans-serif; /* primary: titles, forms, buttons */
+  --font-display:
+    var(--font-roboto), sans-serif; /* secondary: nav labels, welcome text */
 
   /* Font sizes (px values taken directly from Figma) */
   --text-2xs: 0.625rem; /* 10px — notification badge numbers */
@@ -78,7 +80,7 @@
   --spacing-9: 1.3125rem; /* 21px */
 
   /* Shadows --------------------------------------------------------------- */
-  --shadow-nav: 0px -1px 4px 0px rgba(78, 78, 78, 0.20); /* bottom nav bar */
+  --shadow-nav: 0px -1px 4px 0px rgba(78, 78, 78, 0.2); /* bottom nav bar */
 }
 
 /* ─── Base styles ─────────────────────────────────────────────────────────── */

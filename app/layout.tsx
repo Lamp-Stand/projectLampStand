@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Roboto } from "next/font/google";
-import BottomNav from "@/components/navigation/BottomNav";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const roboto = Roboto({
-  variable: "--font-roboto",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
@@ -19,7 +11,7 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: "Lampstand",
-  description: "Your spiritual growth companion",
+  description: "Lampstand - A place for the saints to gather and worship",
 };
 
 export default function RootLayout({
@@ -28,13 +20,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${roboto.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#fcfcfc]">
         {/* Main content — padded so it never hides behind the nav bar */}
-        <main className="pb-[63px]" style={{ paddingBottom: 'calc(63px + env(safe-area-inset-bottom))' }}>
+        <main
+          className="pb-[63px]"
+          style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
+        >
           {children}
         </main>
 
