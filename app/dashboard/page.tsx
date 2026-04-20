@@ -9,10 +9,10 @@ import crownImg from '../../public/crown-with-torch.png';
 
 export default function Dashboard() {
   return (
-    <div className="max-w-screen-md mx-auto min-h-screen text-slate-800 pb-20 relative overflow-x-hidden font-sans">
+    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-20 relative overflow-x-hidden font-sans">
       <style dangerouslySetInnerHTML={{
         __html: `
-          // html, body { max-width: 100vw; overflow-x: hidden; }
+          html, body { max-width: 100%; overflow-x: hidden; }
           .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
           .hide-scrollbar::-webkit-scrollbar { display: none; }
           .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -41,11 +41,13 @@ export default function Dashboard() {
       {/* Active Path Banner */}
       <div className="px-6 mb-8">
         <div 
-          className="relative rounded-xl bg-[#9BB8C5] aspect-[4/3.5] flex flex-col justify-end shadow-md group bg-cover bg-[center_top] bg-no-repeat overflow-hidden"
-          style={{ backgroundImage: `url(${sailboatImg.src})` }}
+          className="relative rounded-xl bg-[#9BB8C5] flex flex-col justify-end shadow-md group bg-cover bg-[center_top] bg-no-repeat overflow-hidden"
+          style={{ backgroundImage: `url(${sailboatImg.src})`, minHeight: '260px' }}
         >
+          {/* Spacer to push overlay down */}
+          <div className="flex-1" />
           {/* Card overlay */}
-          <div className="relative z-10 bg-white m-3 p-5 rounded-xl shadow-lg mt-24">
+          <div className="relative z-10 bg-white mx-3 mb-3 p-5 rounded-xl shadow-lg">
             <div className="flex justify-between items-center mb-4">
               <span className="text-xs font-bold text-[#2A5975] bg-[#E3F0F8] px-2 py-1 rounded">ACTIVE PATH</span>
               <span className="text-sm font-semibold text-[#2A5975]">Day 2 of 7</span>
