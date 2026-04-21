@@ -16,10 +16,10 @@ export default function TrustInUncertainty() {
   ];
 
   return (
-    <div className="max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-24 relative overflow-x-hidden font-sans sm:border-slate-200">
+    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-24 relative font-sans">
       <style dangerouslySetInnerHTML={{
         __html: `
-          html, body { max-width: 100vw; overflow-x: hidden; }
+          html, body { max-width: 100%; overflow-x: hidden; }
           .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
           .hide-scrollbar::-webkit-scrollbar { display: none; }
           .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -53,7 +53,7 @@ export default function TrustInUncertainty() {
       {/* Reading Schedule */}
       <div className="mb-8">
         <h2 className="px-6 text-[15px] font-bold text-slate-700 mb-4">Reading Schedule</h2>
-        <div className="flex justify-between overflow-x-auto px-6 space-x-2.5 hide-scrollbar">
+        <div className="flex px-6 gap-2">
           {[
             { day: 'Mon', date: '3', active: true },
             { day: 'Tue', date: '4', active: false },
@@ -61,15 +61,16 @@ export default function TrustInUncertainty() {
             { day: 'Thu', date: '6', active: true },
             { day: 'Fri', date: '7', active: true },
             { day: 'Sat', date: '8', active: true },
+            { day: 'Sun', date: '9', active: true }
           ].map((item, idx) => (
-            <div 
-              key={idx} 
-              className={`flex flex-col items-center justify-center w-[54px] pt-2 pb-2.5 rounded-[10px] shrink-0 ${
+            <div
+              key={idx}
+              className={`flex flex-col items-center justify-center flex-1 pt-2 pb-2.5 rounded-[10px] ${
                 item.active ? 'bg-[#345d77] text-white shadow-sm' : 'bg-[#dde4eb] text-[#345d77]'
               }`}
             >
-              <span className={`text-[12px] ${item.active ? 'opacity-90' : 'opacity-80 font-medium'}`}>{item.day}</span>
-              <span className="text-[18px] font-bold mt-0.5">{item.date}</span>
+              <span className={`text-[11px] ${item.active ? 'opacity-90' : 'opacity-80 font-medium'}`}>{item.day}</span>
+              <span className="text-[16px] font-bold mt-0.5">{item.date}</span>
             </div>
           ))}
         </div>
