@@ -16,14 +16,14 @@ export default function BottomNav({ activeTab }: BottomNavProps) {
         <img src="/path.svg" alt="Paths" className="w-6 h-6" style={{ opacity: activeTab === 'paths' ? 1 : 0.6 }} />
         <span className={`text-[11px] font-semibold transition-colors ${activeTab === 'paths' ? 'text-[#305C76] font-bold' : 'text-slate-400 group-hover:text-slate-600'}`}>Paths</span>
       </Link>
-      <button className="flex flex-col items-center gap-1 min-w-[64px] group opacity-60">
-        <img src="/journey.svg" alt="My Journey" className="w-6 h-6" />
-        <span className="text-[11px] font-semibold text-slate-400">My Journey</span>
-      </button>
-      <button className="flex flex-col items-center gap-1 min-w-[64px] group opacity-60">
-        <img src="/profile-icon.svg" alt="Profile" className="w-6 h-6" />
-        <span className="text-[11px] font-semibold text-slate-400">Profile</span>
-      </button>
+      <Link href="/my-journey" className="flex flex-col items-center gap-1 min-w-[64px] group">
+        <img src="/journey.svg" alt="My Journey" className="w-6 h-6" style={{ opacity: activeTab === 'journey' ? 1 : 0.6 }} />
+        <span className={`text-[11px] font-semibold transition-colors ${activeTab === 'journey' ? 'text-[#305C76] font-bold' : 'text-slate-400 group-hover:text-slate-600'}`}>My Journey</span>
+      </Link>
+      <Link href="/profile" className="flex flex-col items-center gap-1 min-w-[64px] group">
+        <img src="/profile-icon.svg" alt="Profile" className="w-6 h-6" style={{ opacity: activeTab === 'profile' ? 1 : 0.6 }} />
+        <span className={`text-[11px] font-semibold transition-colors ${activeTab === 'profile' ? 'text-[#305C76] font-bold' : 'text-slate-400 group-hover:text-slate-600'}`}>Profile</span>
+      </Link>
     </nav>
   );
 }
