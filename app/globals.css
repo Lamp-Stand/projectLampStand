@@ -90,5 +90,4 @@ body {
   color: var(--color-text-body);
   font-family: var(--font-sans);
   /* Prevent content from being scrolled under the fixed bottom nav on mobile */
-  overscroll-behavior-y: none;
 }

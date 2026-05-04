@@ -21,10 +21,9 @@ export default function Paths() {
   ];
 
   return (
-    <div className="max-w-screen-md mx-auto min-h-screen text-slate-800 pb-24 relative overflow-x-hidden font-sans sm:border-slate-200">
+    <div className="w-full max-w-screen-md mx-auto min-h-screen text-slate-800 pb-24 relative overflow-x-hidden font-sans sm:border-slate-200">
       <style dangerouslySetInnerHTML={{
         __html: `
-          html, body { max-width: 100vw; overflow-x: hidden; }
           .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
         `
       }} />
