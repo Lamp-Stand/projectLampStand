@@ -5,6 +5,8 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -18,11 +20,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full bg-[#fcfcfc]">
+        {/* Main content — padded so it never hides behind the nav bar */}
+        <main
+          className="pb-[63px]"
+          style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
+        >
+          {children}
+        </main>
+
+        {/* <BottomNav /> */}
+      </body>
     </html>
   );
 }
