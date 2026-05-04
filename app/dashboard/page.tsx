@@ -12,7 +12,6 @@ export default function Dashboard() {
     <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-20 relative overflow-x-hidden font-sans">
       <style dangerouslySetInnerHTML={{
         __html: `
-          html, body { max-width: 100%; overflow-x: hidden; }
           .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
           .hide-scrollbar::-webkit-scrollbar { display: none; }
           .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
