@@ -1,16 +1,19 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SessionContent } from "../../mockData";
 
 type Props = {
   id: string;
   scrollToSection: (index: number) => void;
   isActive: boolean;
+  content: SessionContent["insight"];
 };
 export default function InsightSection({
   id,
   scrollToSection,
   isActive,
+  content,
 }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -68,7 +71,7 @@ export default function InsightSection({
         className="font-sans text-[20px] font-semibold leading-[26px] mb-[20px]"
         style={{ color: "#184159" }}
       >
-        What this Reveals About God
+        {content.title}
       </h1>
 
       <div
@@ -102,26 +105,16 @@ export default function InsightSection({
           className="font-sans text-[20px] font-semibold leading-[26px]"
           style={{ color: "#184159" }}
         >
-          God is Compassionate &amp; Gracious
+          {content.coreInsight}
         </h2>
       </div>
 
       <div className="flex flex-col gap-[18px]">
-        <p className="font-sans text-[12px] font-normal leading-[18px] text-text-body">
-          The Hebrew word &apos;rachum&apos; signifies a deep, parental-like
-          womb-compassion. This reveals that God&apos;s primary posture towards
-          His creation is one of tender care. It highlights a desire to help
-          those in need, regardless of their merit, showing that His grace is an
-          overflowing extension of His innate nature.
-        </p>
-        <p className="font-sans text-[12px] font-normal leading-[18px] text-text-body">
-          This passage reveals a God who meets His people not with frustration
-          or pressure, but with compassion. Instead of demanding that they be
-          stronger, smarter, or more in control, He invites them to rest—because
-          He understands their fear. His command to &ldquo;be still&rdquo; is
-          not a rebuke; it is comfort. It shows a God who sees our striving and
-          gently calls us into His peace.
-        </p>
+        {content.paragraphs.map((paragraph, idx) => (
+          <p key={idx} className="font-sans text-[12px] font-normal leading-[18px] text-text-body">
+            {paragraph}
+          </p>
+        ))}
       </div>
 
       <div className="flex-1 min-h-[40px]" />

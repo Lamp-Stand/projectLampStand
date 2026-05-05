@@ -1,17 +1,20 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SessionContent } from "../../mockData";
 
 type Props = {
   id: string;
   scrollToSection: (index: number) => void;
   isActive: boolean;
+  content: SessionContent["todaysJourney"];
 };
 
 export default function TodaysJourneySection({
   id,
   scrollToSection,
   isActive,
+  content,
 }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -51,8 +54,8 @@ export default function TodaysJourneySection({
 
       <div className="w-full mb-[18px]">
         <Image
-          src="/icons/images/Finding_Stillness_1.svg"
-          alt="Finding Stillness"
+          src={content.thumbnailSrc}
+          alt={content.title}
           width={333}
           height={166}
           className="w-full h-auto rounded-[10px]"
@@ -63,7 +66,7 @@ export default function TodaysJourneySection({
       <div className="flex items-center gap-[4px] mb-[5px]">
         <Image
           src="/icons/ph_read-cv-logo-bold.svg"
-          alt="Finding Stillness"
+          alt={content.title}
           width={12}
           height={12}
           priority
@@ -77,13 +80,11 @@ export default function TodaysJourneySection({
       </div>
 
       <h1 className="font-sans text-[24px] font-semibold leading-[33px] text-text-heading mb-[12px]">
-        Finding Stillness
+        {content.title}
       </h1>
 
       <p className="font-sans text-[14px] font-regular leading-[22px] text-text-body mb-[24px]">
-        Finding Stillness invites you to quiet your heart, slow your mind, and
-        become aware of God&apos;s steady presence in the midst of life&apos;s
-        noise.
+        {content.description}
       </p>
 
       <div
@@ -97,30 +98,19 @@ export default function TodaysJourneySection({
           CORE SCRIPTURE
         </p>
         <p className="font-sans text-[12px] font-regular leading-[18px] text-text-body mb-[6px]">
-          &ldquo;Be still, and know that I am God; I will be exalted among the
-          nations, I will be exalted in the earth.&rdquo;
+          {content.scriptureText}
         </p>
         <p className="font-sans text-[12px] font-semibold leading-[15px] text-primary">
-          Psalm 46:10 (NIV)
+          {content.scriptureReference}
         </p>
       </div>
 
       <div className="flex flex-col gap-[24px] mb-[40px] flex-1">
-        <p className="font-sans text-[14px] font-regular leading-[22px] text-text-body">
-          When God says, &ldquo;Be still,&rdquo; He is inviting you to release
-          your grip on outcomes, on worries, on the need to figure everything
-          out. Stillness is an act of trust. It is choosing to pause long enough
-          to remember that God is both powerful and present—that He holds your
-          story, sees your situation, and is not overwhelmed by what overwhelms
-          you. In stillness, we stop carrying what He has already offered to
-          carry.
-        </p>
-        <p className="font-sans text-[14px] font-regular leading-[22px] text-text-body">
-          As you walk through this session, allow your heart to slow down. Let
-          the noise fall away long enough to hear the truth again: God is near,
-          God is steady, and God is God. Stillness is not weakness; it is the
-          posture that makes room for His peace to settle in your soul.
-        </p>
+        {content.paragraphs.map((paragraph, idx) => (
+          <p key={idx} className="font-sans text-[14px] font-regular leading-[22px] text-text-body">
+            {paragraph}
+          </p>
+        ))}
       </div>
 
       <div className="flex items-center justify-end gap-[129px] mt-auto">

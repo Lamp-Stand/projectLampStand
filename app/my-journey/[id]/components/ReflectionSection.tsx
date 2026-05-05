@@ -1,17 +1,20 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { SessionContent } from "../../mockData";
 
 type Props = {
   id: string;
   scrollToSection: (index: number) => void;
   isActive: boolean; // Add this prop
+  content: SessionContent["reflection"];
 };
 
 export default function ReflectionSection({
   id,
   scrollToSection,
   isActive,
+  content,
 }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -71,7 +74,7 @@ export default function ReflectionSection({
         className="font-sans text-[20px] font-semibold leading-[26px] mb-[24px]"
         style={{ color: "#184159" }}
       >
-        How does today&apos;s session apply to you?
+        {content.title}
       </h1>
 
       <div className="mb-[24px]">
@@ -110,8 +113,7 @@ export default function ReflectionSection({
           </span>
         </div>
         <p className="font-sans text-[12px] font-normal leading-[16px] text-text-body">
-          Father, thank You for being my refuge when life feels loud and
-          overwhelming. Teach me what it truly means to be still before You.
+          {content.guidedPrayer}
         </p>
       </div>
 
