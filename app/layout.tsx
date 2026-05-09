@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { ConvexClientProvider } from "./ConvexClientProvider";
+import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -20,18 +22,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full bg-[#fcfcfc]">
-        {/* Main content — padded so it never hides behind the nav bar */}
-        <main
-          className="pb-[63px]"
-          style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
-        >
-          {children}
-        </main>
+    <ConvexAuthNextjsServerProvider>
+      <html lang="en" className={`${inter.variable} h-full antialiased`}>
+        <body className="min-h-full bg-[#fcfcfc]">
+          <ConvexClientProvider>
+            {/* Main content — padded so it never hides behind the nav bar */}
+            <main
+              className="pb-[63px]"
+              style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
+            >
+              {children}
+            </main>
 
-        {/* <BottomNav /> */}
-      </body>
-    </html>
+            {/* <BottomNav /> */}
+          </ConvexClientProvider>
+        </body>
+      </html>
+    </ConvexAuthNextjsServerProvider>
   );
 }

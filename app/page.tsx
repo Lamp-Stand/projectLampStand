@@ -5,17 +5,23 @@ import Image from "next/image";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
+import { api } from "../convex/_generated/api";
 
 const Page = () => {
   const router = useRouter();
+  const { signIn } = useAuthActions();
+  const updateProfile = useMutation(api.users.updateProfile);
+
   const [email, setEmail] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
   const [code, setCode] = useState(["", "", "", ""]);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const handleCodeChange = (index: number, value: string) => {
@@ -38,14 +44,59 @@ const Page = () => {
     }
   };
 
-  const handleNext = () => {
-    setCurrentStep(currentStep + 1);
+  // Step 1 → Send OTP
+  const handleSendOTP = async () => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.set("email", email);
+      await signIn("resend-otp", formData);
+      setCurrentStep(2);
+    } catch (err) {
+      setError("Failed to send code. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleSubmit = () => {
-    router.push("/dashboard");
-  }
+  // Step 2 → Verify OTP (Convex Auth handles redirect via middleware after success)
+  const handleVerifyOTP = async () => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.set("email", email);
+      formData.set("code", code.join(""));
+      await signIn("resend-otp", formData);
+      // On success, Convex Auth sets the session cookie.
+      // Move to profile step before redirecting.
+      setCurrentStep(3);
+    } catch (err) {
+      setError("Invalid or expired code. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  // Step 3 → Save profile then go to dashboard
+  const handleSubmit = async () => {
+    if (!firstName || !lastName) return;
+    setError(null);
+    setIsLoading(true);
+    try {
+      await updateProfile({
+        firstName,
+        lastName,
+        phoneNumber: phoneNumber || undefined,
+      });
+      router.push("/dashboard");
+    } catch (err) {
+      setError("Failed to save profile. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
@@ -56,6 +107,8 @@ const Page = () => {
         height={400}
         className="h-30 w-30 -ml-7"
       />
+
+      {/* ── Step 1: Email ─────────────────────────────────────── */}
       {currentStep === 1 && (
         <>
           <div>
@@ -74,7 +127,12 @@ const Page = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Button text="Continue" isDisabled={!email} onClick={handleNext} />
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <Button
+              text={isLoading ? "Sending…" : "Continue"}
+              isDisabled={!email || isLoading}
+              onClick={handleSendOTP}
+            />
 
             <div className="flex items-center gap-2">
               <div className="w-full h-px bg-[#535353]"></div>
@@ -95,7 +153,7 @@ const Page = () => {
           </div>
 
           <div className="text-[#535353] text-lg mt-auto pt-10 mb-8 text-center">
-            By clicking ‘continue’, you agree to our{" "}
+            By clicking &apos;continue&apos;, you agree to our{" "}
             <span className="underline text-[#464646]">
               terms and conditions
             </span>{" "}
@@ -104,6 +162,7 @@ const Page = () => {
         </>
       )}
 
+      {/* ── Step 2: OTP ───────────────────────────────────────── */}
       {currentStep === 2 && (
         <>
           <div className="mt-8">
@@ -133,23 +192,31 @@ const Page = () => {
             ))}
           </div>
 
+          {error && (
+            <p className="text-red-500 text-sm text-center mt-4">{error}</p>
+          )}
+
           <div className="gap-2 text-center mt-20">
             <p>Didn&apos;t receive a code? </p>
-            <button className="text-[#335E78] cursor-pointer font-bold">
+            <button
+              className="text-[#335E78] cursor-pointer font-bold"
+              onClick={handleSendOTP}
+            >
               Resend code
             </button>
           </div>
 
           <div className="mt-auto pt-10 mb-8">
             <Button
-              text="Continue"
-              isDisabled={code.some((digit) => !digit)}
-              onClick={handleNext}
+              text={isLoading ? "Verifying…" : "Continue"}
+              isDisabled={code.some((digit) => !digit) || isLoading}
+              onClick={handleVerifyOTP}
             />
           </div>
         </>
       )}
 
+      {/* ── Step 3: Profile ───────────────────────────────────── */}
       {currentStep === 3 && (
         <div className="pb-10">
           <div>
@@ -194,13 +261,14 @@ const Page = () => {
                 placeholder="Enter Email Address"
                 value={email}
                 type="email"
-                onChange={(e) => setEmail(e.target.value)}
+                disabled
+                onChange={() => {}}
               />
             </div>
 
             <div>
               <label className="block text-[#535353] font-semibold mb-1.5">
-                Phone Number
+                Phone Number (optional)
               </label>
               <div className="relative">
                 <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
@@ -235,34 +303,12 @@ const Page = () => {
               </div>
             </div>
 
-            <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
-                Create Password
-              </label>
-              <Input
-                placeholder="At least 8 characters"
-                value={password}
-                type="password"
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
-                Confirm Password
-              </label>
-              <Input
-                placeholder="Re-enter your password"
-                value={confirmPassword}
-                type="password"
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
 
             <div className="pt-6">
               <Button
-                text="Continue"
-                isDisabled={!firstName || !lastName || !password}
+                text={isLoading ? "Saving…" : "Continue"}
+                isDisabled={!firstName || !lastName || isLoading}
                 onClick={handleSubmit}
               />
             </div>
