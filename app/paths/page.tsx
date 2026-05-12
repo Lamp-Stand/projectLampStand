@@ -1,5 +1,5 @@
 import React from 'react';
-import BottomNav from '../../components/BottomNav';
+import BottomNav from '../../components/shared/BottomNav';
 import { ArrowLeft, Search } from 'lucide-react';
 import Link from 'next/link';
 

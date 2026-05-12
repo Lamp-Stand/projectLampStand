@@ -8,6 +8,7 @@ interface InputProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   className?: string;
+  label?: string;
 }
 
 const Input = ({
@@ -16,6 +17,7 @@ const Input = ({
   value,
   onChange,
   className,
+  label
 }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
@@ -23,6 +25,9 @@ const Input = ({
 
   return (
     <div className="relative w-full mb-4">
+      <label htmlFor={label} className="block font-medium ">
+        {label}
+      </label>
       <input
         type={currentType}
         className={`border border-[#D8D8D8] rounded-md p-2 pl-3 ${isPassword ? 'pr-10' : 'pr-3'} w-full h-12 outline-none focus:ring-1 focus:ring-[#335E78] focus:border-[#335E78] transition-all ${className || ""}`}
@@ -34,7 +39,7 @@ const Input = ({
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#535353] hover:text-[#335E78] focus:outline-none flex items-center justify-center p-1"
+          className="absolute right-3 top-2/3 -translate-y-1/2 text-[#535353] hover:text-[#335E78] focus:outline-none flex items-center justify-center p-1"
           aria-label={showPassword ? "Hide password" : "Show password"}
         >
           {showPassword ? (

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import Loader from "@/components/ui/loader";
 
 const Page = () => {
   const router = useRouter();
@@ -14,9 +15,11 @@ const Page = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [country, setCountry] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const isLoading  = false
 
   const handleCodeChange = (index: number, value: string) => {
     if (value && !/^[0-9]+$/.test(value)) return;
@@ -48,51 +51,61 @@ const Page = () => {
 
 
   return (
-    <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
-      <Image
+
+    <>
+    {isLoading ? (
+      <div className="w-full h-screen">
+        <Loader />
+      </div>
+    ) : (
+      <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
+         <Image
         src="/logo.svg"
         alt="logo"
         width={400}
         height={400}
-        className="h-30 w-30 -ml-7"
+        className="h-12 w-12 mt-10 mb-10"
       />
       {currentStep === 1 && (
         <>
           <div>
             <h1 className="text-2xl font-bold text-[#335E78]">
-              Create Your Account
+              Welcome to Lampstand!
             </h1>
             <p className="text-[#535353] text-lg">
-              Enter your email address to create your <br /> account
+              Your formation journey starts here.
             </p>
           </div>
 
-          <div className="mt-10 space-y-6">
+          <div className="mt-10 flex flex-col gap-5">
             <Input
+              label='Enter Address '
               placeholder="Enter Address "
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Button text="Continue" isDisabled={!email} onClick={handleNext} />
-
-            <div className="flex items-center gap-2">
-              <div className="w-full h-px bg-[#535353]"></div>
-              <p className="text-[#535353] text-lg">OR</p>
-              <div className="w-full h-px bg-[#535353]"></div>
-            </div>
-
-            <button className="flex items-center justify-center gap-2 border border-[#D8D8D8] rounded-md px-2 py-4 w-full h-12">
-              <Image
-                src="/google.svg"
-                alt="google"
-                width={400}
-                height={400}
-                className="h-6 w-6"
-              />
-              <p>Continue with Google</p>
-            </button>
+            <Input
+              label="Create Password"
+              placeholder="At least 8 characters"
+              value={password}
+              type="password"
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <Input
+              label="Confirm Password"
+              placeholder="Re-enter your password"
+              value={confirmPassword}
+              type="password"
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
           </div>
+          <div className="mt-20">
+
+          <Button text="Continue" isDisabled={!email} onClick={handleNext} />
+          </div>
+
+         
 
           <div className="text-[#535353] text-lg mt-auto pt-10 mb-8 text-center">
             By clicking ‘continue’, you agree to our{" "}
@@ -234,31 +247,19 @@ const Page = () => {
                 />
               </div>
             </div>
-
             <div>
               <label className="block text-[#535353] font-semibold mb-1.5">
-                Create Password
+               Country
               </label>
-              <Input
-                placeholder="At least 8 characters"
-                value={password}
-                type="password"
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+                <input
+                  className="w-full h-13 pl-4 pr-4 border border-[#e5e7eb] rounded-lg outline-none focus:border-[#335E78] transition-colors"
+                  placeholder="Nigeria"
+                  type="text"
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                />
 
-            <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
-                Confirm Password
-              </label>
-              <Input
-                placeholder="Re-enter your password"
-                value={confirmPassword}
-                type="password"
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
             </div>
-
             <div className="pt-6">
               <Button
                 text="Continue"
@@ -269,7 +270,9 @@ const Page = () => {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    )}
+    </>
   );
 };
 

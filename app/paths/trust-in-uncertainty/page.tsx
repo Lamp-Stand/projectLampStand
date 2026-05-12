@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import sailboatImg from '../../../public/sailboat.png';
-import BottomNav from '../../../components/BottomNav';
+import BottomNav from '../../../components/shared/BottomNav';
 
 export default function TrustInUncertainty() {
   const sessions = [

@@ -1,6 +1,6 @@
 "use client";
 
-import BottomNav from "@/components/BottomNav";
+import BottomNav from "@/components/shared/BottomNav";
 
 export default function MyJourneyLayout({
   children,

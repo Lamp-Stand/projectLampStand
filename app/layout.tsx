@@ -22,15 +22,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#fcfcfc]">
-        {/* Main content — padded so it never hides behind the nav bar */}
-        <main
+        {/* <main
           className="pb-[63px]"
           style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
-        >
+        > */}
           {children}
-        </main>
-
-        {/* <BottomNav /> */}
+        {/* </main> */}
       </body>
     </html>
   );
