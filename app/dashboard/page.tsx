@@ -1,6 +1,6 @@
 import React from 'react';
 import { Bell, Play } from 'lucide-react';
-import BottomNav from '../../components/BottomNav';
+import BottomNav from '../../components/shared/BottomNav';
 import sailboatImg from '../../public/sailboat.png';
 import frame1 from '../../public/spotlight1.png';
 import frame2 from '../../public/spotlight2.png';
@@ -12,7 +12,6 @@ export default function Dashboard() {
     <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-20 relative overflow-x-hidden font-sans">
       <style dangerouslySetInnerHTML={{
         __html: `
-          html, body { max-width: 100%; overflow-x: hidden; }
           .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
           .hide-scrollbar::-webkit-scrollbar { display: none; }
           .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -67,7 +66,7 @@ export default function Dashboard() {
       </div>
 
       {/* Spotlight Section */}
-      <div className="mb-8 px-6">
+      <div className="mb-8 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Spotlight</h2>
         <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
           {/* Spotlight Card 1 */}
@@ -88,7 +87,7 @@ export default function Dashboard() {
       </div>
 
       {/* Recommended for you */}
-      <div className="mb-24 px-6">
+      <div className="mb-24 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Recommended For You</h2>
         <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
           {/* Card 1 */}
