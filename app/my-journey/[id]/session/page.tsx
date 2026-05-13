@@ -48,10 +48,10 @@ export default function JourneyFlowPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col h-[100dvh] bg-background">
       <div
         ref={containerRef}
-        className="flex-1 flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+        className="flex-1 flex overflow-x-hidden snap-x snap-mandatory hide-scrollbar"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         <style jsx>{`

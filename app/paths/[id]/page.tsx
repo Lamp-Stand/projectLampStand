@@ -19,12 +19,12 @@ const Page = () => {
   }
 
   const journeys = [
-    { title: "Trust in Uncertainty", image: "/sailboat.png" },
-    { title: "Healing the Heart", image: "/book-communion.png" },
-    { title: "Peace in Pressure", image: "/dove.png" },
-    { title: "The Way of Wisdom", image: "/book-with-leaf.png" },
-    { title: "Living Out Your Calling", image: "/crown-with-torch.png" },
-    { title: "Faithfulness in Waiting", image: "/sailboat.png" },
+    { id: "1", title: "Trust in Uncertainty", image: "/sailboat.png" },
+    { id: "2", title: "Healing the Heart", image: "/book-communion.png" },
+    { id: "1", title: "Peace in Pressure", image: "/dove.png" },
+    { id: "2", title: "The Way of Wisdom", image: "/book-with-leaf.png" },
+    { id: "1", title: "Living Out Your Calling", image: "/crown-with-torch.png" },
+    { id: "2", title: "Faithfulness in Waiting", image: "/sailboat.png" },
   ];
 
   return (
@@ -67,7 +67,7 @@ const Page = () => {
       <div className="px-6 space-y-3">
         {journeys.map((journey, idx) => (
           <Link
-            href={`/paths/${journey.title.toLowerCase().replace(/\s+/g, "-")}`}
+            href={`/my-journey/${journey.id}`}
             key={idx}
             className="block"
           >

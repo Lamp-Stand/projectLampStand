@@ -56,14 +56,6 @@ export const mockPaths: JourneyPath[] = [
     durationDays: 7,
     thumbnailSrc: "/sailboat.png",
   },
-  {
-    id: "2",
-    title: "Finding Stillness",
-    description:
-      "Quiet your heart and become aware of God's steady presence in life's noise.",
-    durationDays: 5,
-    thumbnailSrc: "/icons/images/Finding_Stillness_1.svg",
-  },
 ];
 
 const mockSessionContent: SessionContent = {
@@ -119,6 +111,7 @@ export const mockPathDetails: Record<string, PathDetail> = {
       { day: "Thu", date: 6, isCompleted: true },
       { day: "Fri", date: 7, isCompleted: true },
       { day: "Sat", date: 8, isCompleted: true },
+      { day: "Sun", date: 9, isCompleted: false },
     ],
     sessions: [
       {

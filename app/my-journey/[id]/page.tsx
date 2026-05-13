@@ -84,7 +84,7 @@ export default async function PathDetailPage({
   const path = mockPathDetails[id] || mockPathDetails["1"]; // fallback if not found
 
   return (
-    <div className="flex flex-col min-h-screen bg-background overflow-x-hidden">
+    <div className="relative flex flex-col min-h-screen bg-background overflow-x-hidden">
       {/* ── Hero banner ───────────────────────────────────────────────────── */}
       <div
         className="relative w-full rounded-b-[32px] overflow-hidden pt-[20px] pb-[32px]"
@@ -142,7 +142,7 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Continue Reading button ────────────────────────────────────────── */}
-      <div className="flex justify-center mt-[20px] px-[20px]">
+      <div className="flex justify-center -mt-[20px]">
         <Link
           href={`/my-journey/${id}/session`}
           className="w-[275px] h-[42px] rounded-[8px] bg-primary flex items-center justify-center gap-[12px]"
@@ -165,14 +165,14 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Reading Schedule ───────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px]">
+      <div className="pl-[19px] mt-[24px]">
         <p
           className="font-sans text-[14px] font-semibold leading-[15px] mb-[19px]"
           style={{ color: "#535353" }}
         >
           Reading Schedule
         </p>
-        <div className="flex gap-[8px] overflow-x-auto pb-[4px]">
+        <div className="flex gap-[8px] overflow-x-auto pb-[4px] hide-scrollbar">
           {path.schedule.map((slot) => (
             <div
               key={`${slot.day}-${slot.date}`}
@@ -217,7 +217,7 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Sessions list ──────────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px] pb-[32px]">
+      <div className="px-[19px] mt-[24px] pb-[200px]">
         <p
           className="font-sans text-[14px] font-semibold leading-[15px] mb-[16px]"
           style={{ color: "#535353" }}
