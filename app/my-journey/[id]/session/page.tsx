@@ -6,12 +6,17 @@ import TodaysJourneySection from "../components/TodaysJourneySection";
 import ContextSection from "../components/ContextSection";
 import InsightSection from "../components/InsightSection";
 import ReflectionSection from "../components/ReflectionSection";
+import { mockPathDetails } from "../../mockData";
 
 export default function JourneyFlowPage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const pathDetail = mockPathDetails[id] || mockPathDetails["1"];
+  const currentSession = pathDetail.sessions[0]; // Just taking the first session for mock purposes
+  const sessionContent = currentSession.content;
 
   const scrollToSection = (index: number) => {
     if (containerRef.current) {
@@ -30,11 +35,8 @@ export default function JourneyFlowPage() {
 
     const handleScroll = () => {
       const scrollLeft = container.scrollLeft;
-      // console.log("scrol left", scrollLeft);
       const width = container.clientWidth;
-      // console.log("width", width);
       const newIndex = Math.round(scrollLeft / width);
-      // console.log("new index", newIndex);
 
       setActiveIndex((prevIndex) =>
         prevIndex !== newIndex ? newIndex : prevIndex,
@@ -46,10 +48,10 @@ export default function JourneyFlowPage() {
   }, []);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col h-[100dvh] bg-background">
       <div
         ref={containerRef}
-        className="flex-1 flex overflow-x-auto snap-x snap-mandatory hide-scrollbar"
+        className="flex-1 flex overflow-x-hidden snap-x snap-mandatory hide-scrollbar"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         <style jsx>{`
@@ -62,21 +64,25 @@ export default function JourneyFlowPage() {
           id={id}
           scrollToSection={scrollToSection}
           isActive={activeIndex === 0}
+          content={sessionContent.todaysJourney}
         />
         <ContextSection
           id={id}
           scrollToSection={scrollToSection}
           isActive={activeIndex === 1}
+          content={sessionContent.context}
         />
         <InsightSection
           id={id}
           scrollToSection={scrollToSection}
           isActive={activeIndex === 2}
+          content={sessionContent.insight}
         />
         <ReflectionSection
           id={id}
           scrollToSection={scrollToSection}
           isActive={activeIndex === 3}
+          content={sessionContent.reflection}
         />
       </div>
     </div>

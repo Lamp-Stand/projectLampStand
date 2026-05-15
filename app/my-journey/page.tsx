@@ -5,31 +5,7 @@ import Image from "next/image";
 // This shape matches what a backend response would look like.
 // When you connect to the backend, replace `mockPaths` with your API fetch.
 
-interface JourneyPath {
-  id: string;
-  title: string;
-  description: string;
-  durationDays: number;
-  thumbnailSrc: string;
-}
-
-// ─── Mock data (replace with real API call when backend is ready) ──────────────
-const mockPaths: JourneyPath[] = [
-  {
-    id: "1",
-    title: "Trust in Uncertainty",
-    description: "Grow in understanding God's character through these curated paths",
-    durationDays: 7,
-    thumbnailSrc: "/icons/images/Finding_Stillness_1.svg",
-  },
-  {
-    id: "2",
-    title: "Finding Stillness",
-    description: "Quiet your heart and become aware of God's steady presence in life's noise.",
-    durationDays: 5,
-    thumbnailSrc: "/icons/images/Finding_Stillness_1.svg",
-  },
-];
+import { JourneyPath, mockPaths } from "./mockData";
 
 // ─── Calendar Icon ─────────────────────────────────────────────────────────────
 function CalendarIcon() {

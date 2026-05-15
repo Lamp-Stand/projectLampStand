@@ -2,50 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
-interface Session {
-  number: number;
-  title: string;
-  isUnlocked: boolean;
-}
-
-interface PathDetail {
-  id: string;
-  title: string;
-  description: string;
-  overview: string;
-  thumbnailSrc: string;
-  schedule: { day: string; date: number; isCompleted: boolean }[];
-  sessions: Session[];
-}
-
-// ─── Mock data (replace with API fetch using `id` when backend is ready) ───────
-const mockPath: PathDetail = {
-  id: "1",
-  title: "Trust in Uncertainty",
-  description:
-    "Learn to rest in God's unchanging character even when the path ahead is unclear or unsettling.",
-  overview:
-    "This 7-day path is designed to help you rely on God's steady presence and character when life feels unclear or unpredictable.",
-
-  thumbnailSrc: "/icons/images/path_trust_uncertainty.svg",
-  schedule: [
-    { day: "Mon", date: 3, isCompleted: true },
-    { day: "Tue", date: 4, isCompleted: false },
-    { day: "Wed", date: 5, isCompleted: true },
-    { day: "Thu", date: 6, isCompleted: true },
-    { day: "Fri", date: 7, isCompleted: true },
-    { day: "Sat", date: 8, isCompleted: true },
-  ],
-  sessions: [
-    { number: 1, title: "God Sees the Path Ahead", isUnlocked: true },
-    { number: 2, title: "His Timing Is Never Late", isUnlocked: true },
-    { number: 3, title: "Guidance in the Wilderness", isUnlocked: true },
-    { number: 4, title: "Finding Stillness", isUnlocked: true },
-    { number: 5, title: "Trusting Beyond What You Feel", isUnlocked: false },
-    { number: 6, title: "Letting Go of Self-Control", isUnlocked: false },
-    { number: 7, title: "Resting in God's Sovereignty", isUnlocked: false },
-  ],
-};
+import { PathDetail, mockPathDetails } from "../mockData";
 
 // ─── Inline icons (no localhost dependency) ────────────────────────────────────
 
@@ -124,10 +81,10 @@ export default async function PathDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const path = mockPath; // swap with await fetchPath(id) when backend is ready
+  const path = mockPathDetails[id] || mockPathDetails["1"]; // fallback if not found
 
   return (
-    <div className="flex flex-col min-h-screen bg-background overflow-x-hidden">
+    <div className="relative flex flex-col min-h-screen bg-background overflow-x-hidden">
       {/* ── Hero banner ───────────────────────────────────────────────────── */}
       <div
         className="relative w-full rounded-b-[32px] overflow-hidden pt-[20px] pb-[32px]"
@@ -185,7 +142,7 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Continue Reading button ────────────────────────────────────────── */}
-      <div className="flex justify-center mt-[20px] px-[20px]">
+      <div className="flex justify-center -mt-[20px]">
         <Link
           href={`/my-journey/${id}/session`}
           className="w-[275px] h-[42px] rounded-[8px] bg-primary flex items-center justify-center gap-[12px]"
@@ -208,14 +165,14 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Reading Schedule ───────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px]">
+      <div className="pl-[19px] mt-[24px]">
         <p
           className="font-sans text-[14px] font-semibold leading-[15px] mb-[19px]"
           style={{ color: "#535353" }}
         >
           Reading Schedule
         </p>
-        <div className="flex gap-[8px] overflow-x-auto pb-[4px]">
+        <div className="flex gap-[8px] overflow-x-auto pb-[4px] hide-scrollbar">
           {path.schedule.map((slot) => (
             <div
               key={`${slot.day}-${slot.date}`}
@@ -260,7 +217,7 @@ export default async function PathDetailPage({
       </div>
 
       {/* ── Sessions list ──────────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px] pb-[32px]">
+      <div className="px-[19px] mt-[24px] pb-[200px]">
         <p
           className="font-sans text-[14px] font-semibold leading-[15px] mb-[16px]"
           style={{ color: "#535353" }}

@@ -3,12 +3,14 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 
 type FeedbackOption = "didnt-connect" | "it-was-helpful" | "landed-deeply" | null;
 
 export default function FeedbackPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params?.id as string;
   const [selected, setSelected] = useState<FeedbackOption>(null);
 
   const options: {
@@ -149,33 +151,37 @@ export default function FeedbackPage() {
           })}
         </div>
 
-        {/* Optional thoughts label */}
-        <h2
-          className="font-sans text-[14px] font-semibold leading-[18px] mb-[12px]"
-          style={{ color: "#184159" }}
-        >
-          Is there anything else you want to tell us about today? (Optional)
-        </h2>
+        {selected && (
+          <>
+            {/* Optional thoughts label */}
+            <h2
+              className="font-sans text-[14px] font-semibold leading-[18px] mb-[12px]"
+              style={{ color: "#184159" }}
+            >
+              Is there anything else you want to tell us about today? (Optional)
+            </h2>
 
-        {/* Thoughts textarea */}
-        <div className="mb-[40px]">
-          <textarea
-            className="w-full h-[113px] rounded-[8px] bg-surface px-[14px] py-[15px] font-sans text-[12px] font-normal leading-[18px] text-text-body resize-none outline-none"
-            style={{ border: "0.5px solid rgba(51, 94, 120, 0.3)" }}
-            placeholder="Your thoughts.."
-          />
-        </div>
+            {/* Thoughts textarea */}
+            <div className="mb-[40px]">
+              <textarea
+                className="w-full h-[113px] rounded-[8px] bg-surface px-[14px] py-[15px] font-sans text-[12px] font-normal leading-[18px] text-text-body resize-none outline-none"
+                style={{ border: "0.5px solid rgba(51, 94, 120, 0.3)" }}
+                placeholder="Your thoughts.."
+              />
+            </div>
+          </>
+        )}
 
         {/* Spacer */}
         <div className="flex-1" />
 
         {/* Back to Home button */}
         <Link
-          href="/my-journey"
+          href={`/my-journey/${id}/completed`}
           className="w-full h-[42px] rounded-[8px] bg-primary flex items-center justify-center"
         >
           <span className="font-sans text-[14px] font-medium leading-[22px] text-white">
-            Back to Home
+            Continue to Completed
           </span>
         </Link>
       </div>
