@@ -1,0 +1,299 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import Input from "@/components/ui/input";
+import Button from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
+
+// ── Spiritual Season Options ────────────────────────────────────────────────
+
+const SEASONS = [
+  {
+    value: "uncertain_future",
+    label: "Feeling uncertain about the future",
+    icon: "🌫️",
+  },
+  {
+    value: "pressure_stress",
+    label: "Living under pressure or stress",
+    icon: "⚖️",
+  },
+  {
+    value: "struggling_to_trust",
+    label: "Struggling to trust God",
+    icon: "🌊",
+  },
+  {
+    value: "waiting",
+    label: "Waiting for something that hasn't come",
+    icon: "⏳",
+  },
+  {
+    value: "distant_from_god",
+    label: "Feeling distant from God",
+    icon: "🌑",
+  },
+  {
+    value: "none",
+    label: "None of these feel quite right",
+    icon: "✦",
+  },
+] as const;
+
+// ── Main Component ──────────────────────────────────────────────────────────
+
+const OnboardingPage = () => {
+  const router = useRouter();
+  const me = useQuery(api.users.me);
+  const updateProfile = useMutation(api.users.updateProfile);
+  const completeOnboarding = useMutation(api.users.completeOnboarding);
+
+  // "loading" | "profile" | "season"
+  const [step, setStep] = useState<"loading" | "profile" | "season">("loading");
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Route returning users who already completed onboarding to dashboard
+  useEffect(() => {
+    if (me === undefined) return; // still loading
+    if (me === null) {
+      router.replace("/"); // not authenticated
+      return;
+    }
+    if (me.hasCompletedOnboarding) {
+      router.replace("/dashboard");
+      return;
+    }
+    // Pre-fill profile fields if they were already saved
+    if (me.firstName) setFirstName(me.firstName);
+    if (me.lastName) setLastName(me.lastName);
+    if (me.phoneNumber) setPhoneNumber(me.phoneNumber);
+    // Start at profile if name isn't set, otherwise skip to season
+    setStep(me.firstName && me.lastName ? "season" : "profile");
+  }, [me, router]);
+
+  // ── Step 1: Profile form ──────────────────────────────────────────────────
+
+  const handleSaveProfile = async () => {
+    if (!firstName.trim() || !lastName.trim()) return;
+    setError(null);
+    setIsLoading(true);
+    try {
+      await updateProfile({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phoneNumber: phoneNumber.trim() || undefined,
+      });
+      setStep("season");
+    } catch {
+      setError("Couldn't save your profile. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ── Step 2: Spiritual season ──────────────────────────────────────────────
+
+  const handleCompleteOnboarding = async () => {
+    if (!selectedSeason) return;
+    setError(null);
+    setIsLoading(true);
+    try {
+      await completeOnboarding({ spiritualSeason: selectedSeason });
+      router.push("/dashboard");
+    } catch {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  if (step === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
+      <Image
+        src="/logo.svg"
+        alt="logo"
+        width={400}
+        height={400}
+        className="h-30 w-30 -ml-7"
+      />
+
+      {/* ── Step 1: Profile ───────────────────────────────────────────────── */}
+      {step === "profile" && (
+        <div className="pb-10">
+          <div>
+            <h1 className="text-2xl font-bold text-[#335E78]">
+              Complete Your Profile
+            </h1>
+            <p className="text-[#535353] text-lg mt-2">
+              Please fill in the information below to create your account
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-4">
+            <div>
+              <label className="block text-[#535353] font-semibold mb-1.5">
+                First Name
+              </label>
+              <Input
+                placeholder="Enter First Name"
+                type="text"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[#535353] font-semibold mb-1.5">
+                Last Name
+              </label>
+              <Input
+                placeholder="Enter Last Name"
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="block text-[#535353] font-semibold mb-1.5">
+                Phone Number (optional)
+              </label>
+              <div className="relative">
+                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
+                  <div className="flex w-4.5 h-3 rounded-sm overflow-hidden">
+                    <div className="w-1/3 bg-[#008751] h-full" />
+                    <div className="w-1/3 bg-white h-full" />
+                    <div className="w-1/3 bg-[#008751] h-full" />
+                  </div>
+                  <svg
+                    width="10"
+                    height="6"
+                    viewBox="0 0 10 6"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M1 1L5 5L9 1"
+                      stroke="#535353"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
+                <input
+                  className="w-full h-13 pl-15 pr-4 border border-[#e5e7eb] rounded-lg outline-none focus:border-[#335E78] transition-colors"
+                  placeholder="+234"
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+
+            <div className="pt-6">
+              <Button
+                text={isLoading ? "Saving…" : "Continue"}
+                isDisabled={!firstName.trim() || !lastName.trim() || isLoading}
+                onClick={handleSaveProfile}
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Step 2: Spiritual Season ──────────────────────────────────────── */}
+      {step === "season" && (
+        <div className="pb-10 flex flex-col flex-1">
+          <div className="mt-4">
+            <h1 className="text-2xl font-bold text-[#335E78]">
+              What season are you in right now?
+            </h1>
+            <p className="text-[#535353] text-lg mt-2">
+              This helps us point you toward the formation path that speaks to
+              where you actually are.
+            </p>
+          </div>
+
+          <div className="mt-8 space-y-3">
+            {SEASONS.map((season) => {
+              const isSelected = selectedSeason === season.value;
+              return (
+                <button
+                  key={season.value}
+                  onClick={() => setSelectedSeason(season.value)}
+                  className={`w-full flex items-center gap-4 px-4 py-4 rounded-xl border-2 text-left transition-all duration-150 ${
+                    isSelected
+                      ? "border-[#335E78] bg-[#EEF4F8]"
+                      : "border-[#e5e7eb] bg-white hover:border-[#b0ccd9]"
+                  }`}
+                >
+                  <span className="text-2xl">{season.icon}</span>
+                  <span
+                    className={`text-base font-medium ${
+                      isSelected ? "text-[#335E78]" : "text-[#535353]"
+                    }`}
+                  >
+                    {season.label}
+                  </span>
+                  {isSelected && (
+                    <span className="ml-auto text-[#335E78]">
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 20 20"
+                        fill="none"
+                      >
+                        <circle cx="10" cy="10" r="10" fill="#335E78" />
+                        <path
+                          d="M6 10l3 3 5-5"
+                          stroke="white"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
+
+          <div className="mt-auto pt-8">
+            <Button
+              text={isLoading ? "Starting…" : "Start My Journey"}
+              isDisabled={!selectedSeason || isLoading}
+              onClick={handleCompleteOnboarding}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default OnboardingPage;

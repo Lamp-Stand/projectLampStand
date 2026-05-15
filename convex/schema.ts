@@ -3,22 +3,199 @@ import { authTables } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 export default defineSchema({
-  // Convex Auth tables (authSessions, authAccounts, authVerificationCodes, etc.)
+  // ── Convex Auth tables ─────────────────────────────────────────────────
   ...authTables,
 
-  // Extended users table — adds profile fields on top of auth defaults
+  // ── System 1: Auth & Onboarding ────────────────────────────────────────
+  // Central user record. Extends Convex Auth defaults with profile + onboarding.
   users: defineTable({
-    // Convex Auth populates these automatically
+    // Populated by Convex Auth automatically
     email: v.optional(v.string()),
     emailVerificationTime: v.optional(v.number()),
     image: v.optional(v.string()),
     name: v.optional(v.string()),
     isAnonymous: v.optional(v.boolean()),
 
-    // Profile fields filled in during onboarding step 3
+    // Profile — collected on /onboarding step 1
     firstName: v.optional(v.string()),
     lastName: v.optional(v.string()),
     phoneNumber: v.optional(v.string()),
-  })
-    .index("email", ["email"]),
+
+    // Onboarding — collected on /onboarding step 2
+    hasCompletedOnboarding: v.optional(v.boolean()),
+    // One of: uncertain_future | pressure_stress | struggling_to_trust |
+    //         waiting | distant_from_god | none
+    spiritualSeason: v.optional(v.string()),
+    // 2-letter country code, e.g. "NG", "US"
+    region: v.optional(v.string()),
+  }).index("email", ["email"]),
+
+  // ── System 2: Formation Progression Engine ─────────────────────────────
+
+  // Master catalog of all paths (live and coming soon)
+  paths: defineTable({
+    title: v.string(),
+    description: v.string(),
+    // true = available to start; false = Coming Soon
+    isLive: v.boolean(),
+    // Always 7 in prototype
+    totalDays: v.number(),
+    // e.g. "Fear & Anxiety", "Loss & Grief"
+    category: v.string(),
+  }).index("by_isLive", ["isLive"]),
+
+  // One session per day per path
+  sessions: defineTable({
+    pathId: v.id("paths"),
+    dayNumber: v.number(),
+    title: v.string(),
+  }).index("by_pathId", ["pathId"])
+    .index("by_pathId_dayNumber", ["pathId", "dayNumber"]),
+
+  // A user's personal journey through a path
+  userPaths: defineTable({
+    userId: v.id("users"),
+    pathId: v.id("paths"),
+    currentDay: v.number(),
+    completedDays: v.array(v.number()),
+    // "active" | "complete"
+    status: v.string(),
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+  }).index("by_userId", ["userId"])
+    .index("by_userId_pathId", ["userId", "pathId"]),
+
+  // Immutable event log — written once when a session is completed
+  userSessionCompletions: defineTable({
+    userId: v.id("users"),
+    pathId: v.id("paths"),
+    sessionId: v.id("sessions"),
+    dayNumber: v.number(),
+    completedAt: v.number(),
+  }).index("by_userId", ["userId"])
+    .index("by_userId_sessionId", ["userId", "sessionId"]),
+
+  // ── System 3: Session Feedback ─────────────────────────────────────────
+
+  // Quick formation signal after each session (Days 1–7)
+  sessionPulses: defineTable({
+    userId: v.id("users"),
+    pathId: v.id("paths"),
+    sessionId: v.id("sessions"),
+    dayNumber: v.number(),
+    // "didnt_connect" | "it_was_helpful" | "landed_deeply"
+    q1Response: v.string(),
+    q2Text: v.optional(v.string()),
+    // Snapshot of user's spiritual season at write time
+    spiritualSeason: v.optional(v.string()),
+    submittedAt: v.number(),
+  }).index("by_userId", ["userId"])
+    .index("by_userId_sessionId", ["userId", "sessionId"])
+    .index("by_pathId_dayNumber", ["pathId", "dayNumber"])
+    .index("by_spiritualSeason", ["spiritualSeason"]),
+
+  // Deep formation reflection after Day 7
+  pathDebriefs: defineTable({
+    userId: v.id("users"),
+    pathId: v.id("paths"),
+    // "more_grounded" | "clearer_understanding" | "not_sure" | "didnt_feel_much"
+    q1Response: v.string(),
+    // "much_deeper" | "similar_to_others" | "not_what_expected" | "first_time_engaging"
+    q2Response: v.string(),
+    // "start_another" | "need_a_break" | "not_sure"
+    q3Response: v.string(),
+    q4Text: v.optional(v.string()),
+    wasSkipped: v.boolean(),
+    spiritualSeason: v.optional(v.string()),
+    submittedAt: v.number(),
+  }).index("by_userId", ["userId"])
+    .index("by_userId_pathId", ["userId", "pathId"])
+    .index("by_q1Response", ["q1Response"])
+    .index("by_q3Response", ["q3Response"]),
+
+  // ── System 4: Path Discovery Signals ───────────────────────────────────
+
+  // One record per user per Coming Soon path tapped
+  pathInterestTaps: defineTable({
+    userId: v.id("users"),
+    pathId: v.id("paths"),
+    spiritualSeason: v.optional(v.string()),
+    emailOptIn: v.boolean(),
+    notificationEmail: v.optional(v.string()),
+    tappedAt: v.number(),
+  }).index("by_userId", ["userId"])
+    .index("by_userId_pathId", ["userId", "pathId"])
+    .index("by_pathId", ["pathId"])
+    .index("by_spiritualSeason", ["spiritualSeason"]),
+
+  // Pre-computed counter per path for fast reads
+  pathInterestCounts: defineTable({
+    pathId: v.id("paths"),
+    totalTaps: v.number(),
+  }).index("by_pathId", ["pathId"]),
+
+  // ── System 5: Donations (schema only — no mutations yet) ───────────────
+
+  donations: defineTable({
+    userId: v.id("users"),
+    pathId: v.optional(v.id("paths")),
+    // "post_debrief" | "profile_tab"
+    triggerContext: v.string(),
+    // "USD" | "NGN"
+    currency: v.string(),
+    amountMinor: v.number(),
+    // "one_time" | "monthly"
+    donationType: v.string(),
+    displayAmountLabel: v.string(),
+    pathDebriefQ1Response: v.optional(v.string()),
+    spiritualSeason: v.optional(v.string()),
+    provider: v.string(),
+    paystackReference: v.string(),
+    paystackAccessCode: v.optional(v.string()),
+    paystackCustomerCode: v.optional(v.string()),
+    paystackPlanCode: v.optional(v.string()),
+    paystackSubscriptionCode: v.optional(v.string()),
+    paymentChannel: v.optional(v.string()),
+    // "initialized" | "pending_verification" | "completed" | "failed" | "abandoned"
+    status: v.string(),
+    failureReason: v.optional(v.string()),
+    initializedAt: v.number(),
+    verifiedAt: v.optional(v.number()),
+    lastWebhookEventAt: v.optional(v.number()),
+  }).index("by_userId", ["userId"])
+    .index("by_paystackReference", ["paystackReference"])
+    .index("by_status", ["status"])
+    .index("by_donationType", ["donationType"])
+    .index("by_triggerContext", ["triggerContext"])
+    .index("by_spiritualSeason", ["spiritualSeason"]),
+
+  donationSkips: defineTable({
+    userId: v.id("users"),
+    pathId: v.optional(v.id("paths")),
+    triggerContext: v.string(),
+    pathDebriefQ1Response: v.optional(v.string()),
+    spiritualSeason: v.optional(v.string()),
+    skippedAt: v.number(),
+  }).index("by_userId", ["userId"])
+    .index("by_triggerContext", ["triggerContext"]),
+
+  paystackCustomerMaps: defineTable({
+    userId: v.id("users"),
+    paystackCustomerCode: v.string(),
+    email: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_userId", ["userId"]),
+
+  paystackPlanMaps: defineTable({
+    // "USD" | "NGN"
+    currency: v.string(),
+    // e.g. "monthly_3", "monthly_7", "monthly_15"
+    tierKey: v.string(),
+    amountMinor: v.number(),
+    displayLabel: v.string(),
+    paystackPlanCode: v.string(),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+  }).index("by_currency_tierKey", ["currency", "tierKey"]),
 });

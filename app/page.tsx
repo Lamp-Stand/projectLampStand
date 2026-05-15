@@ -6,20 +6,17 @@ import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useMutation } from "convex/react";
-import { api } from "../convex/_generated/api";
+
 
 const Page = () => {
   const router = useRouter();
   const { signIn } = useAuthActions();
-  const updateProfile = useMutation(api.users.updateProfile);
+
 
   const [email, setEmail] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
   const [code, setCode] = useState(["", "", "", ""]);
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
+
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -60,7 +57,7 @@ const Page = () => {
     }
   };
 
-  // Step 2 → Verify OTP (Convex Auth handles redirect via middleware after success)
+  // Step 2 → Verify OTP then go to onboarding
   const handleVerifyOTP = async () => {
     setError(null);
     setIsLoading(true);
@@ -69,9 +66,9 @@ const Page = () => {
       formData.set("email", email);
       formData.set("code", code.join(""));
       await signIn("resend-otp", formData);
-      // On success, Convex Auth sets the session cookie.
-      // Move to profile step before redirecting.
-      setCurrentStep(3);
+      // Session established — go to onboarding.
+      // The /onboarding page checks hasCompletedOnboarding and routes accordingly.
+      router.push("/onboarding");
     } catch (err) {
       setError("Invalid or expired code. Please try again.");
     } finally {

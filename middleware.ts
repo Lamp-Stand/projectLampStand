@@ -8,6 +8,7 @@ const isSignInPage = createRouteMatcher(["/"]);
 
 const isProtectedRoute = createRouteMatcher([
   "/dashboard(.*)",
+  "/onboarding(.*)",
   "/paths(.*)",
   "/my-journey(.*)",
   "/profile(.*)",
@@ -17,7 +18,8 @@ export default convexAuthNextjsMiddleware(
   async (request, { convexAuth }) => {
     const authenticated = await convexAuth.isAuthenticated();
 
-    // Redirect authenticated users away from the sign-in page
+    // Redirect authenticated users away from the sign-in page to dashboard.
+    // /onboarding will then redirect to /dashboard if already complete.
     if (isSignInPage(request) && authenticated) {
       return nextjsMiddlewareRedirect(request, "/dashboard");
     }
