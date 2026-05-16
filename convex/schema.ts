@@ -49,6 +49,24 @@ export default defineSchema({
     pathId: v.id("paths"),
     dayNumber: v.number(),
     title: v.string(),
+
+    // ── Rich content fields (optional until seeded) ──────────────────────
+    // Scripture
+    scriptureReference: v.optional(v.string()),  // e.g. "Proverbs 3:5–6, NKJV"
+    scriptureVerse: v.optional(v.string()),       // the verse text
+    scriptureContext: v.optional(v.string()),     // historical/background paragraph
+
+    // Insight into God's character
+    insightText: v.optional(v.string()),
+
+    // Personal application
+    applicationText: v.optional(v.string()),
+
+    // Reflection questions (array of strings)
+    reflectionQuestions: v.optional(v.array(v.string())),
+
+    // Guided prayer
+    guidedPrayer: v.optional(v.string()),
   }).index("by_pathId", ["pathId"])
     .index("by_pathId_dayNumber", ["pathId", "dayNumber"]),
 

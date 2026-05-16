@@ -31,6 +31,7 @@ export const getHomeState = query({
     if (userPath.status === "complete") {
       return {
         state: "complete" as const,
+        pathId: userPath.pathId,
         pathTitle: path.title,
         userPathId: userPath._id,
       };
@@ -48,6 +49,7 @@ export const getHomeState = query({
 
     return {
       state: "active" as const,
+      pathId: userPath.pathId,
       pathTitle: path.title,
       currentDay: userPath.currentDay,
       totalDays: path.totalDays,
@@ -56,6 +58,20 @@ export const getHomeState = query({
       userPathId: userPath._id,
       completedDays: userPath.completedDays,
     };
+  },
+});
+
+/**
+ * Returns the single live path. Used by the journey detail page
+ * so the client doesn't need a Convex ID in the URL.
+ */
+export const getLivePath = query({
+  args: {},
+  handler: async (ctx) => {
+    return await ctx.db
+      .query("paths")
+      .withIndex("by_isLive", (q) => q.eq("isLive", true))
+      .first();
   },
 });
 
@@ -83,6 +99,7 @@ export const getPathOverview = query({
     let completedDays: number[] = [];
     let currentDay = 1;
     let userPathId: string | undefined;
+    let startedAt: number | null = null;
 
     if (userId) {
       const userPath = await ctx.db
@@ -96,6 +113,7 @@ export const getPathOverview = query({
         completedDays = userPath.completedDays;
         currentDay = userPath.currentDay;
         userPathId = userPath._id;
+        startedAt = userPath.startedAt;
       }
     }
 
@@ -107,16 +125,21 @@ export const getPathOverview = query({
       totalDays: path.totalDays,
       category: path.category,
       userPathId,
-      sessions: sortedSessions.map((s) => ({
-        sessionId: s._id,
-        dayNumber: s.dayNumber,
-        title: s.title,
-        status: completedDays.includes(s.dayNumber)
-          ? ("completed" as const)
-          : s.dayNumber === currentDay
-            ? ("available" as const)
-            : ("locked" as const),
-      })),
+      startedAt,
+      sessions: sortedSessions.map((s) => {
+        const calculatedCurrentDay = startedAt ? Math.floor((Date.now() - startedAt) / 86400000) + 1 : 1;
+        const timeUnlocked = s.dayNumber <= calculatedCurrentDay;
+        return {
+          sessionId: s._id,
+          dayNumber: s.dayNumber,
+          title: s.title,
+          status: completedDays.includes(s.dayNumber)
+            ? ("completed" as const)
+            : (s.dayNumber === currentDay && timeUnlocked)
+              ? ("available" as const)
+              : ("locked" as const),
+        };
+      }),
     };
   },
 });
@@ -144,7 +167,12 @@ export const getSessionContent = query({
     if (!userPath) throw new Error("NO_ACTIVE_PATH");
 
     const isCompleted = userPath.completedDays.includes(session.dayNumber);
-    const isAvailable = session.dayNumber === userPath.currentDay && !isCompleted;
+    
+    // Check if the real-world time has elapsed enough to unlock this day
+    const calculatedCurrentDay = Math.floor((Date.now() - userPath.startedAt) / 86400000) + 1;
+    const timeUnlocked = session.dayNumber <= calculatedCurrentDay;
+
+    const isAvailable = session.dayNumber === userPath.currentDay && timeUnlocked && !isCompleted;
 
     if (!isCompleted && !isAvailable) {
       throw new Error("SESSION_LOCKED");

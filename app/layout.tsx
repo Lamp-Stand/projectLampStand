@@ -27,12 +27,12 @@ export default function RootLayout({
         <body className="min-h-full bg-[#fcfcfc]">
           <ConvexClientProvider>
             {/* Main content — padded so it never hides behind the nav bar */}
-            <main
+            {/* <main
               className="pb-[63px]"
               style={{ paddingBottom: "calc(63px + env(safe-area-inset-bottom))" }}
-            >
+            > */}
               {children}
-            </main>
+            {/* </main> */}
 
             {/* <BottomNav /> */}
           </ConvexClientProvider>

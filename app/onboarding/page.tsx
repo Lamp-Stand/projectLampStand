@@ -217,6 +217,7 @@ const OnboardingPage = () => {
                 text={isLoading ? "Saving…" : "Continue"}
                 isDisabled={!firstName.trim() || !lastName.trim() || isLoading}
                 onClick={handleSaveProfile}
+                className="w-full"
               />
             </div>
           </div>
@@ -288,6 +289,7 @@ const OnboardingPage = () => {
               text={isLoading ? "Starting…" : "Start My Journey"}
               isDisabled={!selectedSeason || isLoading}
               onClick={handleCompleteOnboarding}
+              className="w-full"
             />
           </div>
         </div>
