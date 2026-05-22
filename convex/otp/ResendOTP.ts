@@ -21,6 +21,16 @@ import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
  * and update the `from` address below — the redirect logic will be skipped.
  * ────────────────────────────────────────────────────────────────────────────
  */
+
+// Validate that the Resend API key is configured
+if (!process.env.AUTH_RESEND_KEY) {
+  throw new Error(
+    "Missing AUTH_RESEND_KEY environment variable. " +
+    "Set it with: npx convex env set AUTH_RESEND_KEY re_your_key\n" +
+    "Get your API key from: https://resend.com/api-keys"
+  );
+}
+
 export const ResendOTP = Email({
   id: "resend-otp",
   apiKey: process.env.AUTH_RESEND_KEY,
@@ -29,7 +39,7 @@ export const ResendOTP = Email({
   async generateVerificationToken() {
     const random: RandomReader = {
       read(bytes) {
-        crypto.getRandomValues(bytes);
+        crypto.getRandomValues(bytes as any);
       },
     };
     // 4 digits to match the 4-box OTP UI
@@ -39,25 +49,24 @@ export const ResendOTP = Email({
   async sendVerificationRequest({ identifier: email, provider, token }) {
     const resend = new ResendAPI(provider.apiKey);
 
-    // If a redirect address is configured, use it (dev/sandbox mode).
-    // Otherwise send directly to the user (production with verified domain).
+    // In sandbox/dev mode, log where the code would go if domain was verified
     const devRedirect = process.env.AUTH_DEV_EMAIL_REDIRECT;
-    const to = devRedirect ? devRedirect : email;
     const isRedirecting = devRedirect && devRedirect !== email;
 
     if (isRedirecting) {
       // Visible in Convex dashboard → Logs so any team member can retrieve their code
-      console.log(`[OTP] → ${email} | code: ${token} (redirected to ${to})`);
+      console.log(`[OTP] → ${email} | code: ${token} (intended: ${devRedirect})`);
     }
 
+    // Always send to the user's email - Resend sandbox will deliver to account owner
     const { error } = await resend.emails.send({
       from: "LampStand <onboarding@resend.dev>",
-      to: [to],
+      to: [email],
       subject: isRedirecting
         ? `[DEV] OTP for ${email} — code: ${token}`
         : "Your LampStand verification code",
       text: isRedirecting
-        ? `[DEV MODE]\n\nThis OTP was intended for: ${email}\nCode: ${token}\n\nCheck the Convex dashboard logs for the code if you are not the account owner.\n\nExpires in 15 minutes.`
+        ? `[DEV MODE]\n\nThis OTP was requested for: ${email}\nCode: ${token}\n\nResend will deliver this to your verified account owner email.\n\nExpires in 15 minutes.`
         : `Your verification code is: ${token}\n\nThis code expires in 15 minutes. Do not share it with anyone.`,
     });
 
