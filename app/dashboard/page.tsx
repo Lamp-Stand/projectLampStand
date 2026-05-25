@@ -68,7 +68,7 @@ export default function Dashboard() {
       {/* Spotlight Section */}
       <div className="mb-8 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Spotlight</h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
+        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
           {/* Spotlight Card 1 */}
           <div className="shrink-0 w-64 h-36 rounded-xl bg-[#345d77] p-6 flex flex-col justify-between relative overflow-hidden shadow-sm snap-start group cursor-pointer">
             <div className="absolute right-0 bottom-0 w-[100%] h-full flex items-end justify-end">
@@ -89,7 +89,7 @@ export default function Dashboard() {
       {/* Recommended for you */}
       <div className="mb-24 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Recommended For You</h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
+        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
           {/* Card 1 */}
           <div className="group cursor-pointer shrink-0 w-50 snap-start">
             <div className="bg-[rgba(212,221,228,1)] aspect-square rounded-xl mb-3 flex items-center justify-center relative overflow-hidden shadow-sm transition-shadow group-hover:shadow-md">

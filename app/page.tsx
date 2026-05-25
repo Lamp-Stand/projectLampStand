@@ -4,6 +4,7 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
+import PhoneInput from "@/components/ui/PhoneInput";
 import { useRouter } from "next/navigation";
 import Loader from "@/components/ui/loader";
 
@@ -213,42 +214,11 @@ const Page = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-[#535353] font-semibold mb-1.5">
-                    Phone Number
-                  </label>
-                  <div className="relative">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
-                      <div className="flex w-4.5 h-3 rounded-sm overflow-hidden">
-                        <div className="w-1/3 bg-[#008751] h-full"></div>
-                        <div className="w-1/3 bg-white h-full"></div>
-                        <div className="w-1/3 bg-[#008751] h-full"></div>
-                      </div>
-                      <svg
-                        width="10"
-                        height="6"
-                        viewBox="0 0 10 6"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M1 1L5 5L9 1"
-                          stroke="#535353"
-                          strokeWidth="1.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </div>
-                    <input
-                      className="w-full h-13 pl-15 pr-4 border border-[#e5e7eb] rounded-lg outline-none focus:border-[#335E78] transition-colors"
-                      placeholder="+234"
-                      type="tel"
-                      value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
-                    />
-                  </div>
-                </div>
+                <PhoneInput
+                  id="phone-number"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                />
                 <div>
                   <label className="block text-[#535353] font-semibold mb-1.5">
                     Country
