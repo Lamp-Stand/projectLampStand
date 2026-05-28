@@ -9,13 +9,16 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as discovery from "../discovery.js";
+import type * as donations from "../donations.js";
 import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as otp_ResendOTP from "../otp/ResendOTP.js";
 import type * as paths from "../paths.js";
 import type * as seed from "../seed.js";
 import type * as users from "../users.js";
+import type * as webhook from "../webhook.js";
 
 import type {
   ApiFromModules,
@@ -25,13 +28,16 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   discovery: typeof discovery;
+  donations: typeof donations;
   feedback: typeof feedback;
   http: typeof http;
   "otp/ResendOTP": typeof otp_ResendOTP;
   paths: typeof paths;
   seed: typeof seed;
   users: typeof users;
+  webhook: typeof webhook;
 }>;
 
 /**

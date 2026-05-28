@@ -157,35 +157,31 @@ export default defineSchema({
   donations: defineTable({
     userId: v.id("users"),
     pathId: v.optional(v.id("paths")),
-    // "post_debrief" | "profile_tab"
-    triggerContext: v.string(),
-    // "USD" | "NGN"
-    currency: v.string(),
+    triggerContext: v.string(), // "post_debrief" | "profile_tab"
+    currency: v.string(), // "USD" | "NGN"
     amountMinor: v.number(),
-    // "one_time" | "monthly"
-    donationType: v.string(),
+    donationType: v.string(), // "one_time" | "monthly"
     displayAmountLabel: v.string(),
     pathDebriefQ1Response: v.optional(v.string()),
     spiritualSeason: v.optional(v.string()),
-    provider: v.string(),
-    paystackReference: v.string(),
-    paystackAccessCode: v.optional(v.string()),
-    paystackCustomerCode: v.optional(v.string()),
-    paystackPlanCode: v.optional(v.string()),
-    paystackSubscriptionCode: v.optional(v.string()),
+    provider: v.literal("lemon_squeezy"),
+    lemonSqueezyStoreId: v.string(),
+    lemonSqueezyVariantId: v.string(),
+    lemonSqueezyCheckoutId: v.string(),
+    lemonSqueezyCheckoutUrl: v.optional(v.string()),
+    lemonSqueezyOrderId: v.optional(v.string()),
+    lemonSqueezySubscriptionId: v.optional(v.string()),
+    lemonSqueezyCustomerId: v.optional(v.string()),
     paymentChannel: v.optional(v.string()),
-    // "initialized" | "pending_verification" | "completed" | "failed" | "abandoned"
-    status: v.string(),
+    status: v.string(), // "initialized" | "pending_verification" | "completed" | "failed" | "abandoned"
     failureReason: v.optional(v.string()),
     initializedAt: v.number(),
     verifiedAt: v.optional(v.number()),
     lastWebhookEventAt: v.optional(v.number()),
   }).index("by_userId", ["userId"])
-    .index("by_paystackReference", ["paystackReference"])
-    .index("by_status", ["status"])
-    .index("by_donationType", ["donationType"])
-    .index("by_triggerContext", ["triggerContext"])
-    .index("by_spiritualSeason", ["spiritualSeason"]),
+    .index("by_orderId", ["lemonSqueezyOrderId"])
+    .index("by_subscriptionId", ["lemonSqueezySubscriptionId"])
+    .index("by_status", ["status"]),
 
   donationSkips: defineTable({
     userId: v.id("users"),
@@ -197,23 +193,25 @@ export default defineSchema({
   }).index("by_userId", ["userId"])
     .index("by_triggerContext", ["triggerContext"]),
 
-  paystackCustomerMaps: defineTable({
+  lemonSqueezyCustomerMaps: defineTable({
     userId: v.id("users"),
-    paystackCustomerCode: v.string(),
+    lemonSqueezyStoreId: v.string(),
+    lemonSqueezyCustomerId: v.string(),
     email: v.string(),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_userId", ["userId"]),
+  }).index("by_userId_storeId", ["userId", "lemonSqueezyStoreId"]),
 
-  paystackPlanMaps: defineTable({
-    // "USD" | "NGN"
-    currency: v.string(),
-    // e.g. "monthly_3", "monthly_7", "monthly_15"
+  lemonSqueezyVariantMaps: defineTable({
+    storeId: v.string(),
+    currency: v.string(), // "USD" | "NGN"
+    donationType: v.string(), // "one_time" | "monthly"
     tierKey: v.string(),
     amountMinor: v.number(),
     displayLabel: v.string(),
-    paystackPlanCode: v.string(),
+    lemonSqueezyVariantId: v.string(),
     isActive: v.boolean(),
     createdAt: v.number(),
-  }).index("by_currency_tierKey", ["currency", "tierKey"]),
+  }).index("by_storeId_tierKey", ["storeId", "tierKey"])
+    .index("by_currency_donationType", ["currency", "donationType"]),
 });
