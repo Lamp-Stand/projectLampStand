@@ -250,6 +250,29 @@ export const verifyDonationByOrderId = action({
   },
 });
 
+export const getSubscriptionPortalUrl = action({
+  args: { subscriptionId: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthenticated");
+
+    const response = await fetch(`https://api.lemonsqueezy.com/v1/subscriptions/${args.subscriptionId}`, {
+      headers: {
+        Accept: "application/vnd.api+json",
+        Authorization: `Bearer ${getStoreApiKey()}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch subscription from Lemon Squeezy");
+    }
+
+    const data = await response.json();
+    const portalUrl = data.data.attributes.urls.customer_portal;
+    return portalUrl as string;
+  },
+});
+
 // --- Mutations ---
 
 export const recordDonationSkip = mutation({
@@ -327,6 +350,35 @@ export const getDonationConfig = query({
         amountMinor: v.amountMinor,
         displayLabel: v.displayLabel,
       })),
+    };
+  },
+});
+
+export const getActiveSubscription = query({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return null;
+
+    // A user can theoretically have multiple completed donations, we only want the most recent active monthly one
+    const donations = await ctx.db
+      .query("donations")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("donationType"), "monthly"))
+      .order("desc")
+      .collect();
+
+    // Find the first active subscription (which will be the most recent because of order("desc"))
+    const activeSub = donations.find(d => d.status === "completed" && d.lemonSqueezySubscriptionId);
+    
+    if (!activeSub) return null;
+
+    return {
+      id: activeSub._id,
+      amountMinor: activeSub.amountMinor,
+      displayAmountLabel: activeSub.displayAmountLabel,
+      subscriptionId: activeSub.lemonSqueezySubscriptionId,
+      failureReason: activeSub.failureReason,
     };
   },
 });
@@ -450,31 +502,60 @@ export const completeDonation = internalMutation({
 });
 
 export const handleOrderCreated = internalMutation({
-  args: { donationId: v.id("donations"), orderId: v.string() },
+  args: { donationId: v.id("donations"), orderId: v.string(), isPaid: v.boolean() },
   handler: async (ctx, args) => {
     const donation = await ctx.db.get(args.donationId);
     if (!donation) return;
-    if (donation.status === "completed") return; // Idempotency
+    
+    const newStatus = args.isPaid || donation.status === "completed" ? "completed" : "pending_verification";
+    const now = Date.now();
     
     await ctx.db.patch(args.donationId, {
-      status: "completed",
+      status: newStatus,
       lemonSqueezyOrderId: args.orderId,
-      verifiedAt: Date.now(),
-      lastWebhookEventAt: Date.now(),
+      ...(args.isPaid && donation.status !== "completed" ? { verifiedAt: now } : {}),
+      lastWebhookEventAt: now,
     });
   }
 });
 
-export const handleSubscriptionCreated = internalMutation({
-  args: { donationId: v.id("donations"), subscriptionId: v.string(), isPaid: v.boolean() },
+export const handleSubscriptionUpdated = internalMutation({
+  args: { 
+    donationId: v.optional(v.id("donations")), 
+    subscriptionId: v.string(), 
+    status: v.string() 
+  },
   handler: async (ctx, args) => {
-    const donation = await ctx.db.get(args.donationId);
-    if (!donation) return;
-    if (donation.status === "completed") return; // Idempotency
+    let donation;
+
+    // Try finding by subscriptionId first (most reliable for updates/cancels)
+    donation = await ctx.db
+      .query("donations")
+      .withIndex("by_subscriptionId", q => q.eq("lemonSqueezySubscriptionId", args.subscriptionId))
+      .first();
+
+    // If not found, try finding by donationId (for the initial creation event)
+    if (!donation && args.donationId) {
+      donation = await ctx.db.get(args.donationId);
+    }
+
+    if (!donation) {
+      console.error("Donation not found for subscription update", args.subscriptionId);
+      return;
+    }
     
-    await ctx.db.patch(args.donationId, {
+    let newStatus = donation.status;
+    if (args.status === "active" || args.status === "past_due") {
+      newStatus = "completed";
+    } else if (args.status === "cancelled" || args.status === "expired" || args.status === "unpaid") {
+      newStatus = "cancelled";
+    } else if (donation.status !== "completed") {
+      newStatus = "pending_verification";
+    }
+    
+    await ctx.db.patch(donation._id, {
       lemonSqueezySubscriptionId: args.subscriptionId,
-      status: args.isPaid ? "completed" : "pending_verification",
+      status: newStatus,
       lastWebhookEventAt: Date.now(),
     });
   }
@@ -490,8 +571,10 @@ export const handleSubscriptionFailed = internalMutation({
       
     if (!donation) return;
     
+    // We do NOT set status to "failed" here because we still want the user to be able to see
+    // and click "Manage Subscription" to update their card via the portal.
+    // The subscription_updated event will transition the actual Lemon Squeezy status (e.g. to past_due or cancelled)
     await ctx.db.patch(donation._id, {
-      status: "failed",
       failureReason: "subscription_payment_failed",
       lastWebhookEventAt: Date.now(),
     });

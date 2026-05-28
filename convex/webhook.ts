@@ -8,7 +8,8 @@ export const lemonSqueezyWebhook = httpAction(async (ctx, req) => {
     return new Response("Missing signature", { status: 400 });
   }
 
-  const rawBody = await req.text();
+  const rawBodyBuffer = await req.arrayBuffer();
+  const rawBody = new TextDecoder().decode(rawBodyBuffer);
   let body;
   try {
     body = JSON.parse(rawBody);
@@ -38,7 +39,7 @@ export const lemonSqueezyWebhook = httpAction(async (ctx, req) => {
     const signatureBytes = await crypto.subtle.sign(
       "HMAC",
       key,
-      encoder.encode(rawBody)
+      rawBodyBuffer
     );
     
     const digestHex = Array.from(new Uint8Array(signatureBytes))
@@ -58,32 +59,43 @@ export const lemonSqueezyWebhook = httpAction(async (ctx, req) => {
   const eventName = body.meta?.event_name;
   const donationId = body.meta?.custom_data?.donationId;
 
-  if (eventName === "order_created") {
-    const status = body.data?.attributes?.status;
-    const orderId = body.data?.id;
-    if (status === "paid" && donationId) {
-      await ctx.runMutation(internal.donations.handleOrderCreated, {
-        donationId: donationId as any,
-        orderId: orderId.toString(),
-      });
+  try {
+    if (eventName === "order_created" || eventName === "order_updated") {
+      const status = body.data?.attributes?.status;
+      const orderId = body.data?.id;
+      if (donationId) {
+        await ctx.runMutation(internal.donations.handleOrderCreated, {
+          donationId: donationId as any,
+          orderId: orderId.toString(),
+          isPaid: status === "paid",
+        });
+      }
+    } else if (
+      eventName === "subscription_created" || 
+      eventName === "subscription_updated" ||
+      eventName === "subscription_cancelled" ||
+      eventName === "subscription_expired"
+    ) {
+      const status = body.data?.attributes?.status;
+      const subscriptionId = body.data?.id;
+      if (donationId || subscriptionId) {
+        await ctx.runMutation(internal.donations.handleSubscriptionUpdated, {
+          donationId: donationId ? (donationId as any) : undefined,
+          subscriptionId: subscriptionId.toString(),
+          status: status,
+        });
+      }
+    } else if (eventName === "subscription_payment_failed") {
+      const subscriptionId = body.data?.attributes?.subscription_id;
+      if (subscriptionId) {
+        await ctx.runMutation(internal.donations.handleSubscriptionFailed, {
+          subscriptionId: subscriptionId.toString(),
+        });
+      }
     }
-  } else if (eventName === "subscription_created") {
-    const status = body.data?.attributes?.status;
-    const subscriptionId = body.data?.id;
-    if (donationId) {
-      await ctx.runMutation(internal.donations.handleSubscriptionCreated, {
-        donationId: donationId as any,
-        subscriptionId: subscriptionId.toString(),
-        isPaid: status === "active" || status === "past_due" || status === "active" ? true : false,
-      });
-    }
-  } else if (eventName === "subscription_payment_failed") {
-    const subscriptionId = body.data?.attributes?.subscription_id;
-    if (subscriptionId) {
-       await ctx.runMutation(internal.donations.handleSubscriptionFailed, {
-         subscriptionId: subscriptionId.toString(),
-       });
-    }
+  } catch (e) {
+    // Log but still return 200 so Lemon Squeezy does not retry indefinitely
+    console.error("Webhook handler error:", e);
   }
 
   return new Response("OK", { status: 200 });
