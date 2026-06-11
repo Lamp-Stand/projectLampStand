@@ -293,3 +293,121 @@ async function _seed(ctx: any) {
     message: `Seeded ${FEAR_AND_ANXIETY_PATHS.length} Fear & Anxiety paths (1 live, ${FEAR_AND_ANXIETY_PATHS.length - 1} coming soon), 7 sessions for "Trust in Uncertainty", and ${OTHER_PATHS.length} other coming-soon paths.`,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// seedLemonSqueezyVariants — helper to set up your store variants
+// Run: npx convex run seed:seedLemonSqueezyVariants
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const seedLemonSqueezyVariants = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db.query("lemonSqueezyVariantMaps").collect();
+    if (existing.length > 0) {
+      for (const record of existing) {
+        await ctx.db.delete(record._id);
+      }
+    }
+
+    const now = Date.now();
+
+    const variants = [
+      // USD Store Configuration
+      {
+        storeId: process.env.LEMON_SQUEEZY_USD_STORE_ID || "YOUR_USD_STORE_ID",
+        currency: "USD",
+        donationType: "one_time",
+        tierKey: "one_time_pwyw",
+        amountMinor: 1500, // Suggested $15.00
+        displayLabel: "One-Time Gift",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_USD_ONETIME_VARIANT_ID || "YOUR_USD_ONE_TIME_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_USD_STORE_ID || "YOUR_USD_STORE_ID",
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_3",
+        amountMinor: 300, // $3.00
+        displayLabel: "$3 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_USD_MONTHLY_3_VARIANT_ID || "YOUR_USD_MONTHLY_3_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_USD_STORE_ID || "YOUR_USD_STORE_ID",
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_7",
+        amountMinor: 700, // $7.00
+        displayLabel: "$7 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_USD_MONTHLY_7_VARIANT_ID || "YOUR_USD_MONTHLY_7_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_USD_STORE_ID || "YOUR_USD_STORE_ID",
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_15",
+        amountMinor: 1500, // $15.00
+        displayLabel: "$15 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_USD_MONTHLY_15_VARIANT_ID || "YOUR_USD_MONTHLY_15_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      // NGN Store Configuration
+      {
+        storeId: process.env.LEMON_SQUEEZY_NGN_STORE_ID || "YOUR_NGN_STORE_ID",
+        currency: "NGN",
+        donationType: "one_time",
+        tierKey: "one_time_pwyw",
+        amountMinor: 2100000, // Suggested ₦21,000 (in kobo)
+        displayLabel: "One-Time Gift",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_NGN_ONETIME_VARIANT_ID || "YOUR_NGN_ONE_TIME_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_NGN_STORE_ID || "YOUR_NGN_STORE_ID",
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_4000",
+        amountMinor: 400000, // ₦4,000
+        displayLabel: "₦4,000 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_NGN_MONTHLY_4000_VARIANT_ID || "YOUR_NGN_MONTHLY_4000_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_NGN_STORE_ID || "YOUR_NGN_STORE_ID",
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_10000",
+        amountMinor: 1000000, // ₦10,000
+        displayLabel: "₦10,000 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_NGN_MONTHLY_10000_VARIANT_ID || "YOUR_NGN_MONTHLY_10000_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        storeId: process.env.LEMON_SQUEEZY_NGN_STORE_ID || "YOUR_NGN_STORE_ID",
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_21000",
+        amountMinor: 2100000, // ₦21,000
+        displayLabel: "₦21,000 / month",
+        lemonSqueezyVariantId: process.env.LEMON_SQUEEZY_NGN_MONTHLY_21000_VARIANT_ID || "YOUR_NGN_MONTHLY_21000_VARIANT_ID",
+        isActive: true,
+        createdAt: now,
+      },
+    ];
+
+    for (const variant of variants) {
+      await ctx.db.insert("lemonSqueezyVariantMaps", variant);
+    }
+
+    return `${variants.length} variants seeded successfully!`;
+  }
+});

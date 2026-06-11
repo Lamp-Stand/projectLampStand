@@ -16,7 +16,7 @@ Lampstand uses a modern serverless stack built entirely around **Convex**. There
     *   **Serverless Functions:** Queries (read-only, reactive) and Mutations (transactional writes).
     *   **Convex Auth:** Identity management.
 *   **Resend:** Used exclusively for sending 4-digit OTP emails for passwordless login.
-*   **Paystack:** The payment gateway for handling one-time and recurring monthly donations (USD and NGN).
+*   **Lemon Squeezy:** The Merchant of Record (MoR) payment gateway for handling USD and NGN one-time and recurring monthly donations under a dual-store architecture.
 
 ### Architecture Diagram
 
@@ -45,7 +45,7 @@ graph TD
 
     subgraph External ["3rd Party Integrations"]
         Functions -->|OTP Trigger| Resend[Resend API]
-        Functions -->|Payment Init & Webhooks| Paystack[Paystack API]
+        Functions -->|Payment Init & Webhooks| LemonSqueezy[Lemon Squeezy API]
         Google[Google OAuth] --> Functions
         Apple[Apple Sign In] --> Functions
     end
@@ -85,10 +85,10 @@ The backend logic is strictly partitioned into 5 domains.
 
 ### System 5: Donations (DON)
 *   **Role:** Inviting voluntary support post-formation.
-*   **Core Flow:** After the Day 7 debrief, users are invited to give. The backend initializes Paystack checkouts (One-Time or Monthly) and listens for Paystack webhooks to finalize the donation state.
+*   **Core Flow:** After the Day 7 debrief, users are invited to give. The backend initializes Lemon Squeezy checkouts (One-Time or Monthly) and listens for Lemon Squeezy webhooks to finalize the donation state.
 *   **Why it matters:** It answers the question: *Are users willing to financially support the mission after a meaningful journey?*
-*   **Key Entities:** `donations`, `donationSkips`, `paystackCustomerMaps`, `paystackPlanMaps`.
-*   **Deep Dive:** [Read the DON Spec](./lampstand_donations_v3.md)
+*   **Key Entities:** `donations`, `donationSkips`, `lemonSqueezyCustomerMaps`, `lemonSqueezyVariantMaps`.
+*   **Deep Dive:** [Read the DON Spec](./lampstand_donations_v4_lemonsqueezy.md)
 
 ## 4. Entity Relationship Mapping
 
@@ -153,9 +153,22 @@ erDiagram
     DONATION {
         string donationId PK
         string userId FK
+        string pathId FK
+        string triggerContext
+        string currency
         number amountMinor
+        string donationType
         string status
-        string paystackReference
+        string lemonSqueezyCheckoutId
+        string lemonSqueezyOrderId
+        string lemonSqueezySubscriptionId
+    }
+    DONATION-SKIP {
+        string skipId PK
+        string userId FK
+        string pathId FK
+        string triggerContext
+        string spiritualSeason
     }
 
     USER ||--o{ USER-PATH : "starts"
@@ -164,6 +177,7 @@ erDiagram
     USER ||--o{ PATH-DEBRIEF : "submits"
     USER ||--o{ PATH-INTEREST-TAP : "taps"
     USER ||--o{ DONATION : "initiates"
+    USER ||--o{ DONATION-SKIP : "skips"
     
     PATH ||--o{ SESSION : "contains"
     PATH ||--o{ USER-PATH : "tracked-by"
@@ -183,7 +197,7 @@ This ensures that analytics queries (e.g., *"Did users in the 'pressure_stress' 
 If you are an AI coding agent or a human developer working on this backend, abide by these rules:
 
 1. **Backend enforces everything:** Never trust the frontend. If a user tries to complete Day 3 when they are on Day 2, the mutation must reject it with `SESSION_LOCKED`.
-2. **Idempotency is required:** Users might double-tap buttons or webhooks might fire twice. Mutations like `completeSession`, `recordTap`, and `handlePaystackWebhook` must check for existing completed states and return silently/successfully without duplicating data.
+2. **Idempotency is required:** Users might double-tap buttons or webhooks might fire twice. Mutations like `completeSession`, `recordTap`, and `handleLemonSqueezyWebhook` must check for existing completed states and return silently/successfully without duplicating data.
 3. **Immutability for Events:** `userSessionCompletions`, `sessionPulses`, and `pathDebriefs` are written once and never updated. They are event logs.
 4. **No Floats for Currency:** All donation amounts must be handled as integers (`amountMinor`) representing cents (USD) or kobo (NGN).
 5. **No plain-text passwords:** Always use `bcrypt` for email/password sign-ups. Google/Apple OAuth users will not have passwords stored.

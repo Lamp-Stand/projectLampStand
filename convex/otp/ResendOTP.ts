@@ -29,7 +29,7 @@ export const ResendOTP = Email({
   async generateVerificationToken() {
     const random: RandomReader = {
       read(bytes) {
-        crypto.getRandomValues(bytes);
+        crypto.getRandomValues(bytes as any);
       },
     };
     // 4 digits to match the 4-box OTP UI

@@ -1,194 +1,178 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
 import { useRouter, useParams } from "next/navigation";
+import { useAction, useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import { useState, useEffect } from "react";
+import Script from "next/script";
 
 export default function SupportPage() {
   const router = useRouter();
   const params = useParams();
+  const pathId = params.id as string;
 
-  const [oneTimeAmount, setOneTimeAmount] = useState<string>("");
-  const [monthlyAmount, setMonthlyAmount] = useState<string>("");
+  const [countryCode, setCountryCode] = useState<string>("US");
+  const [customAmount, setCustomAmount] = useState<string>("");
+  const [isInitializing, setIsInitializing] = useState(false);
 
-  const handleOneTimeSelect = (amount: string) => {
-    setOneTimeAmount(amount);
-    // clear the other type when interacting
-    setMonthlyAmount("");
+  useEffect(() => {
+    // Basic timezone guess for Nigeria
+    if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Africa/Lagos") {
+      setCountryCode("NG");
+    }
+  }, []);
+
+  const config = useQuery(api.donations.getDonationConfig, { countryCode });
+  const initializeOneTime = useAction(api.donations.initializeOneTimeDonation);
+  const initializeMonthly = useAction(api.donations.initializeMonthlyDonation);
+  const recordSkip = useMutation(api.donations.recordDonationSkip);
+
+  const handleMaybeLater = async () => {
+    await recordSkip({
+      triggerContext: "post_debrief", // or profile_tab
+      pathId: pathId as any,
+    });
+    router.push("/");
   };
 
-  const handleMonthlySelect = (amount: string) => {
-    setMonthlyAmount(amount);
-    // clear the other type when interacting
-    setOneTimeAmount("");
+  const handleOneTime = async () => {
+    if (!config) return;
+    setIsInitializing(true);
+    try {
+      let amountNum = parseFloat(customAmount);
+      
+      if (isNaN(amountNum)) {
+         amountNum = config.currency === "NGN" ? 21000 : 15;
+      }
+      
+      const amountMinor = Math.floor(amountNum * 100);
+      
+      const { checkoutUrl } = await initializeOneTime({
+        currency: config.currency,
+        amountMinor,
+        triggerContext: "post_debrief",
+        returnUrl: `${window.location.origin}/my-journey/${pathId}`,
+      });
+
+      if ((window as any).LemonSqueezy) {
+        (window as any).LemonSqueezy.Url.Open(checkoutUrl);
+      } else {
+        window.open(checkoutUrl, "_blank");
+      }
+    } catch (error: any) {
+      alert(error.message);
+    } finally {
+      setIsInitializing(false);
+    }
+  };
+
+  const handleMonthly = async (storeId: string, tierKey: string) => {
+    setIsInitializing(true);
+    try {
+      const { checkoutUrl } = await initializeMonthly({
+        storeId,
+        tierKey,
+        triggerContext: "post_debrief",
+        returnUrl: `${window.location.origin}/my-journey/${pathId}`,
+      });
+
+      if ((window as any).LemonSqueezy) {
+        (window as any).LemonSqueezy.Url.Open(checkoutUrl);
+      } else {
+        window.open(checkoutUrl, "_blank");
+      }
+    } catch (error: any) {
+      alert(error.message);
+    } finally {
+      setIsInitializing(false);
+    }
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-[100px]">
-      <div className="px-[21px] pt-[24px]">
-        {/* Back Button */}
-        <button onClick={() => router.back()} className="mb-[24px]">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M20 12H4M4 12L10 6M4 12L10 18"
-              stroke="#335E78"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-
-        {/* Header Tags */}
-        <div className="flex items-center gap-[4px] mb-[5px]">
-          <Image
-            src="/icons/ph_read-cv-logo-bold.svg"
-            alt=""
-            width={12}
-            height={12}
-            priority
-          />
-          <span
-            className="font-sans text-[11px] font-semibold leading-[14px] tracking-[0.5px] uppercase"
-            style={{ color: "#92ADBE" }}
-          >
-            SUPPORT
-          </span>
-        </div>
-
-        {/* Title */}
-        <h1 className="font-sans text-[24px] font-semibold text-[#184159] leading-[32px] mb-[12px]">
-          Support the Mission
-        </h1>
-
-        <p className="font-sans text-[12px] font-normal text-[#184159] leading-[18px] mb-[32px]">
-          Lampstand is free right now because we believe formation should be accessible to every believer. We&apos;re a small team building something we believe matters deeply. If this journey has been meaningful to you, consider supporting what we&apos;re building.
-        </p>
-
-        {/* Section 1: One-Time Gift */}
-        <div className="mb-[40px]">
-          <h2 className="font-sans text-[15px] font-bold text-[#184159] leading-[20px] mb-[4px]">
-            1.) One-Time Gift
-          </h2>
-          <p className="font-sans text-[12px] font-normal text-[#184159] leading-[18px] mb-[16px]">
-            A simple way to support the mission
-          </p>
-
-          <div className="flex gap-[8px] mb-[20px]">
-            {["5", "15", "30"].map((amt) => (
-              <button
-                key={amt}
-                onClick={() => handleOneTimeSelect(amt)}
-                className={`flex-1 h-[48px] rounded-[4px] border flex items-center justify-center transition-colors ${
-                  oneTimeAmount === amt
-                    ? "border-[#335E78] bg-[#F3F7FA]"
-                    : "border-[#E5E7EB] bg-white"
-                }`}
-              >
-                <span className={`font-sans text-[14px] font-semibold ${oneTimeAmount === amt ? "text-[#335E78]" : "text-[#535353]"}`}>
-                  ${amt}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mb-[20px]">
-            <label className="block font-sans text-[12px] font-bold text-[#535353] mb-[8px]">
-              Give Another Amount
-            </label>
-            <input
-              type="text"
-              value={oneTimeAmount}
-              onChange={(e) => handleOneTimeSelect(e.target.value)}
-              placeholder="Enter Amount"
-              className="w-full h-[48px] rounded-[4px] border border-[#E5E7EB] bg-white px-[16px] font-sans text-[14px] text-[#184159] outline-none focus:border-[#335E78]"
-            />
-          </div>
-
-          <button className="w-full h-[48px] rounded-[8px] bg-[#335E78] flex items-center justify-center gap-[8px]">
-            <span className="font-sans text-[14px] font-medium text-white">
-              Give with
-            </span>
-            <span className="font-sans text-[16px] font-bold text-white tracking-tight">stripe</span>
-          </button>
-        </div>
-
-        {/* Section 2: Monthly Support */}
-        <div className="mb-[40px]">
-          <h2 className="font-sans text-[15px] font-bold text-[#184159] leading-[20px] mb-[4px]">
-            2.) Monthly Support
-          </h2>
-          <p className="font-sans text-[12px] font-normal text-[#184159] leading-[18px] mb-[16px]">
-            Help us build and maintain the vision.
-          </p>
-
-          <div className="flex gap-[8px] mb-[20px]">
-            {[
-              { amount: "3", label: "PER MONTH" },
-              { amount: "7", label: "PER MONTH" },
-              { amount: "15", label: "PER MONTH" },
-            ].map((opt) => (
-              <button
-                key={opt.amount}
-                onClick={() => handleMonthlySelect(opt.amount)}
-                className={`flex-1 h-[60px] rounded-[4px] border flex flex-col items-center justify-center transition-colors ${
-                  monthlyAmount === opt.amount
-                    ? "border-[#335E78] bg-[#F3F7FA]"
-                    : "border-[#E5E7EB] bg-white"
-                }`}
-              >
-                <span className={`font-sans text-[14px] font-semibold ${monthlyAmount === opt.amount ? "text-[#335E78]" : "text-[#535353]"}`}>
-                  ${opt.amount}
-                </span>
-                <span className="font-sans text-[8px] font-normal text-[#8A8A8A] uppercase tracking-[0.5px]">
-                  {opt.label}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="mb-[20px]">
-            <label className="block font-sans text-[12px] font-bold text-[#535353] mb-[8px]">
-              Give Another Amount
-            </label>
-            <input
-              type="text"
-              value={monthlyAmount}
-              onChange={(e) => handleMonthlySelect(e.target.value)}
-              placeholder="Enter Amount"
-              className="w-full h-[48px] rounded-[4px] border border-[#E5E7EB] bg-white px-[16px] font-sans text-[14px] text-[#184159] outline-none focus:border-[#335E78]"
-            />
-          </div>
-
-          <button className="w-full h-[48px] rounded-[8px] bg-[#335E78] flex items-center justify-center gap-[8px]">
-            <span className="font-sans text-[14px] font-medium text-white">
-              Give with
-            </span>
-            <span className="font-sans text-[16px] font-bold text-white tracking-tight">stripe</span>
-          </button>
-        </div>
-
-        {/* Footer Note */}
-        <p className="font-sans text-[12px] font-normal text-[#184159] leading-[18px] mb-[40px]">
-          ** No pressure. Every amount helps. You can also skip and come back to this anytime.
-        </p>
-
-        {/* Maybe Later Button */}
-        <button
-          onClick={() => router.push("/my-journey")}
-          className="w-full h-[48px] rounded-[8px] border border-[#184159] bg-transparent flex items-center justify-center mb-[20px]"
+    <div className="w-full max-w-screen-md mx-auto min-h-screen text-slate-800 pb-24 relative overflow-x-hidden font-sans sm:border-slate-200">
+      <Script src="https://app.lemonsqueezy.com/js/lemon.js" strategy="lazyOnload" onLoad={() => {
+         (window as any).createLemonSqueezy?.();
+      }}/>
+      <header className="flex items-center px-6 pt-12 pb-4">
+        <div
+          onClick={() => router.back()}
+          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0 cursor-pointer"
         >
-          <span className="font-sans text-[14px] font-semibold text-[#184159]">
-            Maybe Later
-          </span>
-        </button>
+          <ArrowLeft className="w-8 h-8 stroke-[2.5]" />
+        </div>
+      </header>
+
+      <div className="px-6 mb-5">
+        <h2 className="text-[#2A5975] font-semibold text-[24px] mb-3 leading-tight">
+          Support Lampstand
+        </h2>
+        <p className="text-[14px] text-slate-500 leading-snug tracking-[0.01em]">
+          Help us continue to build and provide paths of spiritual formation. Your support allows us to reach more people.
+        </p>
       </div>
+
+      {!config ? (
+        <div className="flex justify-center py-16">
+          <div className="w-8 h-8 border-4 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+        </div>
+      ) : (
+        <div className="px-6 space-y-8">
+          {/* One-Time Gift */}
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="font-bold text-slate-800 mb-2">One-Time Gift</h3>
+            <p className="text-sm text-slate-500 mb-4">Make a single contribution of any amount.</p>
+            
+            <div className="flex items-center gap-3 mb-4">
+              <span className="font-medium text-slate-600">{config.currency === "NGN" ? "₦" : "$"}</span>
+              <input
+                type="number"
+                placeholder={config.currency === "NGN" ? "21000" : "15"}
+                value={customAmount}
+                onChange={(e) => setCustomAmount(e.target.value)}
+                className="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2 text-slate-800 focus:outline-none focus:border-[#335E78]"
+              />
+            </div>
+            
+            <button
+              onClick={handleOneTime}
+              disabled={isInitializing}
+              className="w-full bg-[#335E78] text-white font-medium py-3 rounded-lg hover:bg-[#2A5975] transition-colors disabled:opacity-50"
+            >
+              {isInitializing ? "Preparing..." : "Give Once"}
+            </button>
+          </div>
+
+          {/* Monthly Support */}
+          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 className="font-bold text-slate-800 mb-2">Monthly Support</h3>
+            <p className="text-sm text-slate-500 mb-4">Partner with us long-term.</p>
+            
+            <div className="space-y-3">
+              {config.variants.filter((v: any) => v.donationType === "monthly").map((variant: any) => (
+                <button
+                  key={variant.tierKey}
+                  onClick={() => handleMonthly(variant.storeId, variant.tierKey)}
+                  disabled={isInitializing}
+                  className="w-full flex items-center justify-between p-4 border border-slate-200 rounded-lg hover:border-[#335E78] hover:bg-slate-50 transition-all disabled:opacity-50 text-left"
+                >
+                  <span className="font-medium text-slate-700">{variant.displayLabel}</span>
+                  <span className="text-[#335E78] font-semibold text-sm">Select</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-4 flex justify-center">
+            <button
+              onClick={handleMaybeLater}
+              className="text-slate-400 text-sm font-medium hover:text-slate-600 transition-colors"
+            >
+              Maybe later
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
