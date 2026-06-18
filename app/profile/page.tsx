@@ -23,10 +23,12 @@ const ProfilePage = () => {
   const { signOut } = useAuthActions();
   const me = useQuery(api.users.me);
   const activeSubscription = useQuery(api.donations.getActiveSubscription);
-  const getPortalUrl = useAction(api.donations.getSubscriptionPortalUrl);
+  const cancelSub = useAction(api.donations.cancelSubscription);
+  // const getPortalUrl = useAction(api.donations.getSubscriptionPortalUrl);
   
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [isManagingSubscription, setIsManagingSubscription] = useState(false);
+  const [isCancellingSubscription, setIsCancellingSubscription] = useState(false);
+  // const [isManagingSubscription, setIsManagingSubscription] = useState(false);
 
   const handleSignOut = async () => {
     setIsSigningOut(true);
@@ -39,6 +41,24 @@ const ProfilePage = () => {
     }
   };
 
+  const handleCancelSubscription = async () => {
+    if (!activeSubscription?.subscriptionId) return;
+    const confirmCancel = window.confirm("Are you sure you want to cancel your monthly support subscription?");
+    if (!confirmCancel) return;
+
+    setIsCancellingSubscription(true);
+    try {
+      await cancelSub({ subscriptionId: activeSubscription.subscriptionId });
+      alert("Your subscription has been successfully cancelled.");
+    } catch (err) {
+      console.error("Failed to cancel subscription:", err);
+      alert("Could not cancel your subscription. Please try again later.");
+    } finally {
+      setIsCancellingSubscription(false);
+    }
+  };
+
+  /*
   const handleManageSubscription = async () => {
     if (!activeSubscription?.subscriptionId) return;
     setIsManagingSubscription(true);
@@ -53,6 +73,7 @@ const ProfilePage = () => {
       setIsManagingSubscription(false);
     }
   };
+  */
 
   if (me === undefined) {
     return (
@@ -163,14 +184,14 @@ const ProfilePage = () => {
             )}
 
             <button
-              onClick={handleManageSubscription}
-              disabled={isManagingSubscription}
-              className="w-full py-2.5 px-4 bg-[#F2F7FA] text-[#2A5975] hover:bg-[#E3F0F8] active:scale-[0.99] border border-[#DCE3E8] rounded-xl font-semibold text-sm transition-all disabled:opacity-50 flex items-center justify-center"
+              onClick={handleCancelSubscription}
+              disabled={isCancellingSubscription}
+              className="w-full py-2.5 px-4 bg-red-50 text-red-600 hover:bg-red-100/70 active:scale-[0.99] border border-red-200/50 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 flex items-center justify-center cursor-pointer"
             >
-              {isManagingSubscription ? (
-                <div className="w-5 h-5 border-2 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+              {isCancellingSubscription ? (
+                <div className="w-5 h-5 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
               ) : (
-                "Manage Subscription"
+                "Cancel Subscription"
               )}
             </button>
           </div>

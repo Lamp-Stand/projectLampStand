@@ -4,14 +4,270 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "./_generated/api";
 import { Id } from "./_generated/dataModel";
 
+// ─── FLUTTERWAVE CONFIG & HELPERS ──────────────────────────────────────────
+
+const getFlutterwaveSecretKey = () => {
+  const key = process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!key) throw new Error("Missing FLUTTERWAVE_SECRET_KEY");
+  return key;
+};
+
+// ─── LEMON SQUEEZY CONFIGS (COMMENTED OUT) ─────────────────────────────────
+/*
 const getStoreApiKey = () => {
   const key = process.env.LEMON_SQUEEZY_API_KEY;
   if (!key) throw new Error("Missing LEMON_SQUEEZY_API_KEY");
   return key;
 };
+*/
 
-// --- Actions ---
+// ─── ACTIONS ───────────────────────────────────────────────────────────────
 
+// ─── FLUTTERWAVE ACTIONS ────────────────────────────────────────────────────
+
+export const initializeOneTimeDonation = action({
+  args: {
+    currency: v.string(), // "USD" | "NGN"
+    triggerContext: v.string(),
+    amountMinor: v.number(), // cents or kobo
+    spiritualSeason: v.optional(v.string()), // passed from frontend if available
+    returnUrl: v.string(), // URL to return to after payment
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthenticated");
+
+    if (args.currency === "USD" && args.amountMinor < 100) {
+      throw new Error("USD minimum is $1.00");
+    }
+    if (args.currency === "NGN" && args.amountMinor < 100000) {
+      throw new Error("NGN minimum is ₦1,000");
+    }
+
+    const planData: { amount: number; displayLabel: string } | null = await ctx.runQuery(
+      internal.donations.getFlutterwavePwywPlan,
+      { currency: args.currency }
+    );
+    
+    if (!planData) throw new Error("No PWYW plan found for " + args.currency);
+
+    const donationId: Id<"donations"> = await ctx.runMutation(
+      internal.donations.createInitializedDonationFlutterwave,
+      {
+        userId,
+        currency: args.currency,
+        amountMinor: args.amountMinor,
+        donationType: "one_time",
+        triggerContext: args.triggerContext,
+        spiritualSeason: args.spiritualSeason,
+      }
+    );
+
+    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId });
+
+    try {
+      const response: Response = await fetch("https://api.flutterwave.com/v3/payments", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tx_ref: donationId,
+          amount: (args.amountMinor / 100).toString(),
+          currency: args.currency,
+          redirect_url: args.returnUrl,
+          meta: {
+            donationId: donationId,
+            userId: userId,
+            ...(args.spiritualSeason ? { spiritualSeason: args.spiritualSeason } : {}),
+          },
+          customer: {
+            email: userEmail || "user@lampstand.com",
+          },
+          customizations: {
+            title: "LampStand Support",
+            description: "One-time donation to LampStand",
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Flutterwave API error: ${response.statusText}`);
+      }
+
+      const responseData = (await response.json()) as { data: { link: string } };
+      const checkoutUrl: string = responseData.data.link;
+
+      await ctx.runMutation(internal.donations.updateDonationCheckoutFlutterwave, {
+        donationId,
+        checkoutUrl,
+      });
+
+      return { checkoutUrl, donationId };
+    } catch (error) {
+      await ctx.runMutation(internal.donations.failDonationFlutterwave, {
+        donationId,
+        failureReason: "flw_checkout_failed",
+      });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error("Failed to generate checkout: " + errorMessage);
+    }
+  },
+});
+
+export const initializeMonthlyDonation = action({
+  args: {
+    tierKey: v.string(), // "tier_1", "tier_2", etc.
+    triggerContext: v.string(),
+    spiritualSeason: v.optional(v.string()),
+    returnUrl: v.string(), // URL to return to after payment
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthenticated");
+
+    const planData: { flutterwavePlanId: string; currency: string; amount: number; displayLabel: string } | null = await ctx.runQuery(
+      internal.donations.getFlutterwaveSubscriptionPlan,
+      { tierKey: args.tierKey }
+    );
+    
+    if (!planData || !planData.flutterwavePlanId) {
+      throw new Error("No subscription plan found for " + args.tierKey);
+    }
+
+    const amountMinor = Math.round(planData.amount * 100);
+
+    const donationId: Id<"donations"> = await ctx.runMutation(
+      internal.donations.createInitializedDonationFlutterwave,
+      {
+        userId,
+        currency: planData.currency,
+        amountMinor,
+        donationType: "monthly",
+        triggerContext: args.triggerContext,
+        spiritualSeason: args.spiritualSeason,
+        flutterwavePlanId: planData.flutterwavePlanId,
+      }
+    );
+
+    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId });
+
+    try {
+      const response: Response = await fetch("https://api.flutterwave.com/v3/payments", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tx_ref: donationId,
+          amount: planData.amount.toString(),
+          currency: planData.currency,
+          payment_plan: planData.flutterwavePlanId,
+          redirect_url: args.returnUrl,
+          meta: {
+            donationId: donationId,
+            userId: userId,
+            ...(args.spiritualSeason ? { spiritualSeason: args.spiritualSeason } : {}),
+          },
+          customer: {
+            email: userEmail || "user@lampstand.com",
+          },
+          customizations: {
+            title: "LampStand Support",
+            description: `Monthly subscription - ${planData.displayLabel}`,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Flutterwave API error: ${response.statusText}`);
+      }
+
+      const responseData = (await response.json()) as { data: { link: string } };
+      const checkoutUrl: string = responseData.data.link;
+
+      await ctx.runMutation(internal.donations.updateDonationCheckoutFlutterwave, {
+        donationId,
+        checkoutUrl,
+      });
+
+      return { checkoutUrl, donationId };
+    } catch (error) {
+      await ctx.runMutation(internal.donations.failDonationFlutterwave, {
+        donationId,
+        failureReason: "flw_checkout_failed",
+      });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      throw new Error("Failed to generate checkout: " + errorMessage);
+    }
+  },
+});
+
+export const verifyDonationByTransactionId = action({
+  args: {
+    transactionId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const response = await fetch(`https://api.flutterwave.com/v3/transactions/${args.transactionId}/verify`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch transaction from Flutterwave");
+    }
+
+    const verificationData = await response.json();
+    const status = verificationData.data?.status;
+    const donationId = verificationData.data?.meta?.donationId || verificationData.data?.tx_ref;
+    const paymentChannel = verificationData.data?.payment_type;
+
+    if (status === "successful" && donationId) {
+      await ctx.runMutation(internal.donations.completeDonationFlutterwave, {
+        donationId: donationId as Id<"donations">,
+        transactionId: args.transactionId,
+        paymentChannel,
+      });
+      return { status: "completed" };
+    }
+
+    return { status: "pending" };
+  },
+});
+
+export const cancelSubscription = action({
+  args: { subscriptionId: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthenticated");
+
+    const response = await fetch(`https://api.flutterwave.com/v3/subscriptions/${args.subscriptionId}/cancel`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${getFlutterwaveSecretKey()}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to cancel subscription on Flutterwave");
+    }
+
+    await ctx.runMutation(internal.donations.handleFlutterwaveSubscriptionCancelled, {
+      subscriptionId: args.subscriptionId,
+    });
+
+    return { success: true };
+  },
+});
+
+// ─── LEMON SQUEEZY ACTIONS (COMMENTED OUT) ─────────────────────────────────
+/*
 export const initializeOneTimeDonation = action({
   args: {
     currency: v.string(), // "USD" | "NGN"
@@ -220,8 +476,6 @@ export const verifyDonationByOrderId = action({
     orderId: v.string(),
   },
   handler: async (ctx, args) => {
-    // This action checks Lemon Squeezy for the order ID to manually reconcile status
-    // if the webhook hasn't arrived.
     const response = await fetch(`https://api.lemonsqueezy.com/v1/orders/${args.orderId}`, {
       method: "GET",
       headers: {
@@ -236,7 +490,7 @@ export const verifyDonationByOrderId = action({
 
     const orderData = await response.json();
     const status = orderData.data.attributes.status;
-    const donationId = orderData.data.attributes.first_order_item?.custom?.donationId; // or logic to extract
+    const donationId = orderData.data.attributes.first_order_item?.custom?.donationId;
 
     if (status === "paid" && donationId) {
       await ctx.runMutation(internal.donations.completeDonation, {
@@ -272,8 +526,9 @@ export const getSubscriptionPortalUrl = action({
     return portalUrl as string;
   },
 });
+*/
 
-// --- Mutations ---
+// ─── MUTATIONS ─────────────────────────────────────────────────────────────
 
 export const recordDonationSkip = mutation({
   args: {
@@ -302,7 +557,6 @@ export const markStaleDonationsAbandoned = internalMutation({
   handler: async (ctx) => {
     const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
     
-    // Process in batches
     const staleDonations = await ctx.db
       .query("donations")
       .withIndex("by_status", (q) => q.eq("status", "initialized"))
@@ -322,33 +576,32 @@ export const markStaleDonationsAbandoned = internalMutation({
   },
 });
 
-// --- Queries ---
+// ─── QUERIES ───────────────────────────────────────────────────────────────
 
 export const getDonationConfig = query({
   args: {
     countryCode: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const currency = args.countryCode === "NG" ? "NGN" : "USD";
+    const currency = "USD";
     
-    const variants = await ctx.db
-      .query("lemonSqueezyVariantMaps")
+    const plans = await ctx.db
+      .query("flutterwavePlanMaps")
       .withIndex("by_currency_donationType", (q) => 
         q.eq("currency", currency)
       )
       .take(100);
       
-    // Filter active variants
-    const activeVariants = variants.filter(v => v.isActive);
+    const activePlans = plans.filter(v => v.isActive);
 
     return {
       currency,
-      variants: activeVariants.map(v => ({
-        storeId: v.storeId,
-        tierKey: v.tierKey,
-        donationType: v.donationType,
-        amountMinor: v.amountMinor,
-        displayLabel: v.displayLabel,
+      variants: activePlans.map(p => ({
+        storeId: "flutterwave", // client helper fallback
+        tierKey: p.tierKey,
+        donationType: p.donationType,
+        amountMinor: Math.round(p.amount * 100),
+        displayLabel: p.displayLabel,
       })),
     };
   },
@@ -360,7 +613,6 @@ export const getActiveSubscription = query({
     const userId = await getAuthUserId(ctx);
     if (!userId) return null;
 
-    // A user can theoretically have multiple completed donations, we only want the most recent active monthly one
     const donations = await ctx.db
       .query("donations")
       .withIndex("by_userId", (q) => q.eq("userId", userId))
@@ -368,8 +620,9 @@ export const getActiveSubscription = query({
       .order("desc")
       .collect();
 
-    // Find the first active subscription (which will be the most recent because of order("desc"))
-    const activeSub = donations.find(d => d.status === "completed" && d.lemonSqueezySubscriptionId);
+    const activeSub = donations.find(
+      d => d.status === "completed" && (d.flutterwaveSubscriptionId || d.lemonSqueezySubscriptionId)
+    );
     
     if (!activeSub) return null;
 
@@ -377,14 +630,180 @@ export const getActiveSubscription = query({
       id: activeSub._id,
       amountMinor: activeSub.amountMinor,
       displayAmountLabel: activeSub.displayAmountLabel,
-      subscriptionId: activeSub.lemonSqueezySubscriptionId,
+      subscriptionId: (activeSub.flutterwaveSubscriptionId || activeSub.lemonSqueezySubscriptionId)!,
       failureReason: activeSub.failureReason,
     };
   },
 });
 
-// --- Internal Mutations and Queries (Used by Actions) ---
+// ─── INTERNAL FLUTTERWAVE MUTATIONS & QUERIES ──────────────────────────────
 
+export const getUserEmail = internalQuery({
+  args: { userId: v.id("users") },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    return user?.email || "";
+  },
+});
+
+export const getFlutterwavePwywPlan = internalQuery({
+  args: { currency: v.string() },
+  handler: async (ctx, args) => {
+    const plans = await ctx.db
+      .query("flutterwavePlanMaps")
+      .withIndex("by_currency_donationType", (q) => 
+        q.eq("currency", args.currency).eq("donationType", "one_time")
+      )
+      .take(100);
+      
+    const active = plans.find(p => p.isActive);
+    if (!active) return null;
+    return {
+      amount: active.amount,
+      displayLabel: active.displayLabel,
+    };
+  }
+});
+
+export const getFlutterwaveSubscriptionPlan = internalQuery({
+  args: { tierKey: v.string() },
+  handler: async (ctx, args) => {
+    const plan = await ctx.db
+      .query("flutterwavePlanMaps")
+      .withIndex("by_tierKey", (q) => 
+        q.eq("tierKey", args.tierKey)
+      )
+      .first();
+      
+    if (!plan || !plan.isActive) return null;
+    
+    return {
+      flutterwavePlanId: plan.flutterwavePlanId || "",
+      currency: plan.currency,
+      amount: plan.amount,
+      displayLabel: plan.displayLabel,
+    };
+  }
+});
+
+export const createInitializedDonationFlutterwave = internalMutation({
+  args: {
+    userId: v.id("users"),
+    currency: v.string(),
+    amountMinor: v.number(),
+    donationType: v.string(),
+    triggerContext: v.string(),
+    spiritualSeason: v.optional(v.string()),
+    flutterwavePlanId: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const formatted = args.currency === "USD" 
+      ? `$${(args.amountMinor / 100).toFixed(2)}` 
+      : `₦${(args.amountMinor / 100).toLocaleString()}`;
+      
+    return await ctx.db.insert("donations", {
+      userId: args.userId,
+      triggerContext: args.triggerContext,
+      currency: args.currency,
+      amountMinor: args.amountMinor,
+      donationType: args.donationType,
+      displayAmountLabel: formatted,
+      spiritualSeason: args.spiritualSeason,
+      provider: "flutterwave",
+      flutterwavePlanId: args.flutterwavePlanId,
+      status: "initialized",
+      initializedAt: Date.now(),
+    });
+  }
+});
+
+export const updateDonationCheckoutFlutterwave = internalMutation({
+  args: {
+    donationId: v.id("donations"),
+    checkoutUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.donationId, {
+      flutterwaveCheckoutUrl: args.checkoutUrl,
+    });
+  }
+});
+
+export const failDonationFlutterwave = internalMutation({
+  args: {
+    donationId: v.id("donations"),
+    failureReason: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.donationId, {
+      status: "failed",
+      failureReason: args.failureReason,
+    });
+  }
+});
+
+export const completeDonationFlutterwave = internalMutation({
+  args: {
+    donationId: v.id("donations"),
+    transactionId: v.string(),
+    paymentChannel: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    await ctx.db.patch(args.donationId, {
+      status: "completed",
+      flutterwaveTransactionId: args.transactionId,
+      paymentChannel: args.paymentChannel,
+      verifiedAt: Date.now(),
+    });
+  }
+});
+
+export const handleFlutterwavePaymentCompleted = internalMutation({
+  args: { 
+    donationId: v.id("donations"), 
+    transactionId: v.string(), 
+    paymentPlanId: v.optional(v.string()),
+    flutterwaveSubscriptionId: v.optional(v.string())
+  },
+  handler: async (ctx, args) => {
+    const donation = await ctx.db.get(args.donationId);
+    if (!donation) return;
+    
+    const now = Date.now();
+    await ctx.db.patch(args.donationId, {
+      status: "completed",
+      flutterwaveTransactionId: args.transactionId,
+      flutterwaveSubscriptionId: args.flutterwaveSubscriptionId,
+      verifiedAt: now,
+      lastWebhookEventAt: now,
+    });
+  }
+});
+
+export const handleFlutterwaveSubscriptionCancelled = internalMutation({
+  args: { 
+    subscriptionId: v.string(), 
+  },
+  handler: async (ctx, args) => {
+    const donation = await ctx.db
+      .query("donations")
+      .withIndex("by_flutterwaveSubscriptionId", q => q.eq("flutterwaveSubscriptionId", args.subscriptionId))
+      .first();
+
+    if (!donation) {
+      console.error("Donation not found for subscription cancellation", args.subscriptionId);
+      return;
+    }
+    
+    await ctx.db.patch(donation._id, {
+      status: "cancelled",
+      lastWebhookEventAt: Date.now(),
+    });
+  }
+});
+
+// ─── INTERNAL LEMON SQUEEZY MUTATIONS & QUERIES (COMMENTED OUT) ───────────
+/*
 export const getPwywVariant = internalQuery({
   args: { currency: v.string() },
   handler: async (ctx, args) => {
@@ -437,7 +856,6 @@ export const createInitializedDonation = internalMutation({
     variantId: v.string(),
   },
   handler: async (ctx, args) => {
-    // Generate a display amount label
     const formatted = args.currency === "USD" 
       ? `$${(args.amountMinor / 100).toFixed(2)}` 
       : `₦${(args.amountMinor / 100).toLocaleString()}`;
@@ -453,7 +871,7 @@ export const createInitializedDonation = internalMutation({
       provider: "lemon_squeezy",
       lemonSqueezyStoreId: args.storeId,
       lemonSqueezyVariantId: args.variantId,
-      lemonSqueezyCheckoutId: "", // to be updated
+      lemonSqueezyCheckoutId: "", 
       status: "initialized",
       initializedAt: Date.now(),
     });
@@ -526,15 +944,11 @@ export const handleSubscriptionUpdated = internalMutation({
     status: v.string() 
   },
   handler: async (ctx, args) => {
-    let donation;
-
-    // Try finding by subscriptionId first (most reliable for updates/cancels)
-    donation = await ctx.db
+    let donation = await ctx.db
       .query("donations")
       .withIndex("by_subscriptionId", q => q.eq("lemonSqueezySubscriptionId", args.subscriptionId))
       .first();
 
-    // If not found, try finding by donationId (for the initial creation event)
     if (!donation && args.donationId) {
       donation = await ctx.db.get(args.donationId);
     }
@@ -571,14 +985,10 @@ export const handleSubscriptionFailed = internalMutation({
       
     if (!donation) return;
     
-    // We do NOT set status to "failed" here because we still want the user to be able to see
-    // and click "Manage Subscription" to update their card via the portal.
-    // The subscription_updated event will transition the actual Lemon Squeezy status (e.g. to past_due or cancelled)
     await ctx.db.patch(donation._id, {
       failureReason: "subscription_payment_failed",
       lastWebhookEventAt: Date.now(),
     });
   }
 });
-
-
+*/

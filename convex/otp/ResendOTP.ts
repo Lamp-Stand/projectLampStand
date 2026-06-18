@@ -7,14 +7,23 @@ import { RandomReader, generateRandomString } from "@oslojs/crypto/random";
  * Generates a 4-digit numeric code to match the existing UI (4 input boxes).
  * Code is valid for 15 minutes.
  *
- * ── DEV NOTE ────────────────────────────────────────────────────────────────
+ * ── DEV BYPASS ──────────────────────────────────────────────────────────────
+ * Set AUTH_DEV_BYPASS_CODE in your Convex env to skip email sending entirely.
+ * The fixed code will be printed to the Convex dashboard logs.
+ *
+ *   npx convex env set AUTH_DEV_BYPASS_CODE 0000
+ *
+ * Then use the "⚡ Dev Login" button on the sign-in page to authenticate in
+ * one click without waiting for an email.
+ *
+ * ── RESEND SANDBOX NOTE ─────────────────────────────────────────────────────
  * Resend's sandbox (onboarding@resend.dev) only delivers to the account
- * owner's email address. Until a custom domain is verified at resend.com/domains,
+ * owner's email. Until a custom domain is verified at resend.com/domains,
  * all OTPs are redirected to AUTH_DEV_EMAIL_REDIRECT (set in Convex env vars).
  *
  * To get your OTP code when testing with a non-owner email:
  *   1. Open the Convex dashboard → your deployment → Logs
- *   2. Look for a log line: [OTP] → <your@email.com> | code: XXXX
+ *   2. Look for a log line: [OTP] code: XXXX
  *   3. Enter that code in the app
  *
  * In production (once a domain is verified), set AUTH_DEV_EMAIL_REDIRECT=""
@@ -27,9 +36,14 @@ export const ResendOTP = Email({
   maxAge: 60 * 15, // 15 minutes
 
   async generateVerificationToken() {
+    // ── Dev bypass: always use the fixed code so it's predictable ──────────
+    if (process.env.AUTH_DEV_BYPASS_CODE) {
+      return process.env.AUTH_DEV_BYPASS_CODE;
+    }
+
     const random: RandomReader = {
       read(bytes) {
-        crypto.getRandomValues(bytes as any);
+        crypto.getRandomValues(bytes);
       },
     };
     // 4 digits to match the 4-box OTP UI
@@ -37,6 +51,14 @@ export const ResendOTP = Email({
   },
 
   async sendVerificationRequest({ identifier: email, provider, token }) {
+    // ── Dev bypass: skip email, just log to Convex dashboard ───────────────
+    if (process.env.AUTH_DEV_BYPASS_CODE) {
+      console.log(
+        `[DEV BYPASS] OTP for ${email} | code: ${token} (no email sent)`
+      );
+      return;
+    }
+
     const resend = new ResendAPI(provider.apiKey);
 
     // If a redirect address is configured, use it (dev/sandbox mode).
@@ -45,10 +67,10 @@ export const ResendOTP = Email({
     const to = devRedirect ? devRedirect : email;
     const isRedirecting = devRedirect && devRedirect !== email;
 
-    if (isRedirecting) {
-      // Visible in Convex dashboard → Logs so any team member can retrieve their code
-      console.log(`[OTP] → ${email} | code: ${token} (redirected to ${to})`);
-    }
+    // Always log the code to the Convex dashboard for easy retrieval
+    console.log(
+      `[OTP] code: ${token} → ${isRedirecting ? `${email} (redirected to ${to})` : email}`
+    );
 
     const { error } = await resend.emails.send({
       from: "LampStand <onboarding@resend.dev>",

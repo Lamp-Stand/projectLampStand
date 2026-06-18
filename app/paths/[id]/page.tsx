@@ -125,7 +125,7 @@ function ComingSoonPathcard({
             <path d="M20 6L9 17l-5-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
           <span className="font-sans text-[10px] font-medium text-white leading-[12px]">
-            We've noted your interest. You'll be notified.
+            We&apos;ve noted your interest. You&apos;ll be notified.
           </span>
         </div>
       )}

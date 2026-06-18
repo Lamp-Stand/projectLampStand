@@ -152,7 +152,7 @@ export const getSessionContent = query({
   args: { sessionId: v.id("sessions") },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Not authenticated");
+    if (!userId) return null; // session expired — page renders "Session not found" gracefully
 
     const session = await ctx.db.get(args.sessionId);
     if (!session) throw new Error("SESSION_NOT_FOUND");

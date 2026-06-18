@@ -164,14 +164,26 @@ export default defineSchema({
     displayAmountLabel: v.string(),
     pathDebriefQ1Response: v.optional(v.string()),
     spiritualSeason: v.optional(v.string()),
-    provider: v.literal("lemon_squeezy"),
-    lemonSqueezyStoreId: v.string(),
-    lemonSqueezyVariantId: v.string(),
-    lemonSqueezyCheckoutId: v.string(),
+    provider: v.union(v.literal("lemon_squeezy"), v.literal("flutterwave")),
+    
+    // Lemon Squeezy fields (retained for reference)
+    lemonSqueezyStoreId: v.optional(v.string()),
+    lemonSqueezyVariantId: v.optional(v.string()),
+    lemonSqueezyCheckoutId: v.optional(v.string()),
     lemonSqueezyCheckoutUrl: v.optional(v.string()),
     lemonSqueezyOrderId: v.optional(v.string()),
     lemonSqueezySubscriptionId: v.optional(v.string()),
     lemonSqueezyCustomerId: v.optional(v.string()),
+
+    // Flutterwave fields
+    flutterwaveTransactionId: v.optional(v.string()),
+    flutterwaveRef: v.optional(v.string()),
+    flutterwavePlanId: v.optional(v.string()),
+    flutterwaveSubscriptionId: v.optional(v.string()),
+    flutterwaveCheckoutUrl: v.optional(v.string()),
+    flutterwaveCheckoutId: v.optional(v.string()),
+    flutterwaveCustomerId: v.optional(v.string()),
+
     paymentChannel: v.optional(v.string()),
     status: v.string(), // "initialized" | "pending_verification" | "completed" | "failed" | "abandoned"
     failureReason: v.optional(v.string()),
@@ -181,6 +193,8 @@ export default defineSchema({
   }).index("by_userId", ["userId"])
     .index("by_orderId", ["lemonSqueezyOrderId"])
     .index("by_subscriptionId", ["lemonSqueezySubscriptionId"])
+    .index("by_flutterwaveSubscriptionId", ["flutterwaveSubscriptionId"])
+    .index("by_flutterwaveRef", ["flutterwaveRef"])
     .index("by_status", ["status"]),
 
   donationSkips: defineTable({
@@ -214,4 +228,16 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_storeId_tierKey", ["storeId", "tierKey"])
     .index("by_currency_donationType", ["currency", "donationType"]),
+
+  flutterwavePlanMaps: defineTable({
+    currency: v.string(), // "USD" | "NGN"
+    donationType: v.string(), // "one_time" | "monthly"
+    tierKey: v.string(),
+    amount: v.number(), // standard unit, e.g. 2500 for NGN 2,500
+    displayLabel: v.string(),
+    flutterwavePlanId: v.optional(v.string()), // only for monthly subscriptions
+    isActive: v.boolean(),
+    createdAt: v.number(),
+  }).index("by_currency_donationType", ["currency", "donationType"])
+    .index("by_tierKey", ["tierKey"]),
 });

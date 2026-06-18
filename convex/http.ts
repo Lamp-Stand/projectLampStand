@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { auth } from "./auth";
-import { lemonSqueezyWebhook } from "./webhook";
+import { flutterwaveWebhook } from "./webhook";
+// import { lemonSqueezyWebhook } from "./webhook";
 
 const http = httpRouter();
 
@@ -8,9 +9,17 @@ const http = httpRouter();
 auth.addHttpRoutes(http);
 
 http.route({
+  path: "/flutterwave-webhook",
+  method: "POST",
+  handler: flutterwaveWebhook,
+});
+
+/*
+http.route({
   path: "/lemon-squeezy-webhook",
   method: "POST",
   handler: lemonSqueezyWebhook,
 });
+*/
 
 export default http;

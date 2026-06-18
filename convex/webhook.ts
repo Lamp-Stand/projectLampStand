@@ -1,7 +1,75 @@
 import { httpAction } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { v } from "convex/values";
+import { Id } from "./_generated/dataModel";
 
+// ─── FLUTTERWAVE WEBHOOK ───────────────────────────────────────────────────
+
+export const flutterwaveWebhook = httpAction(async (ctx, req) => {
+  const signature = req.headers.get("verif-hash");
+  const secretHash = process.env.FLUTTERWAVE_WEBHOOK_SECRET;
+
+  if (!secretHash) {
+    console.error("Missing FLUTTERWAVE_WEBHOOK_SECRET environment variable");
+    return new Response("Webhook secret not configured", { status: 500 });
+  }
+
+  if (!signature || signature !== secretHash) {
+    return new Response("Invalid signature", { status: 401 });
+  }
+
+  const rawBodyBuffer = await req.arrayBuffer();
+  const rawBody = new TextDecoder().decode(rawBodyBuffer);
+  
+  let body;
+  try {
+    body = JSON.parse(rawBody);
+  } catch {
+    return new Response("Invalid JSON", { status: 400 });
+  }
+
+  const event = body.event;
+  const data = body.data;
+
+  if (!event || !data) {
+    return new Response("Malformed payload", { status: 400 });
+  }
+
+  try {
+    if (event === "charge.completed") {
+      const status = data.status;
+      const donationId = data.meta?.donationId || data.tx_ref;
+      const transactionId = data.id?.toString();
+      const paymentPlanId = data.payment_plan?.toString();
+      // Flutterwave occasionally attaches subscription reference in different fields depending on webhook version
+      const subscriptionId = data.subscription?.toString() || data.meta?.subscriptionId;
+
+      if (status === "successful" && donationId) {
+        await ctx.runMutation(internal.donations.handleFlutterwavePaymentCompleted, {
+          donationId: donationId as Id<"donations">,
+          transactionId: transactionId,
+          paymentPlanId: paymentPlanId,
+          flutterwaveSubscriptionId: subscriptionId,
+        });
+      }
+    } else if (event === "subscription.cancelled") {
+      const subscriptionId = data.id?.toString() || data.subscription_id?.toString();
+      
+      if (subscriptionId) {
+        await ctx.runMutation(internal.donations.handleFlutterwaveSubscriptionCancelled, {
+          subscriptionId: subscriptionId,
+        });
+      }
+    }
+  } catch (error) {
+    // Log errors but return 200 to acknowledge receipt and prevent Flutterwave from retrying endlessly
+    console.error("Error processing Flutterwave webhook:", error);
+  }
+
+  return new Response("OK", { status: 200 });
+});
+
+// ─── LEMON SQUEEZY WEBHOOK (COMMENTED OUT) ─────────────────────────────────
+/*
 export const lemonSqueezyWebhook = httpAction(async (ctx, req) => {
   const signature = req.headers.get("X-Signature");
   if (!signature) {
@@ -100,3 +168,4 @@ export const lemonSqueezyWebhook = httpAction(async (ctx, req) => {
 
   return new Response("OK", { status: 200 });
 });
+*/

@@ -1,4 +1,5 @@
-import { mutation } from "./_generated/server";
+import { MutationCtx, mutation } from "./_generated/server";
+import { Id } from "./_generated/dataModel";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Correct "Fear & Anxiety" paths as confirmed by product spec.
@@ -262,9 +263,9 @@ export const clearAndReseed = mutation({
 // Internal seed helper — shared by both mutations
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function _seed(ctx: any) {
+async function _seed(ctx: MutationCtx) {
   // 1. Insert all Fear & Anxiety paths
-  let livePathId: string | null = null;
+  let livePathId: Id<"paths"> | null = null;
 
   for (const pathData of FEAR_AND_ANXIETY_PATHS) {
     const pathId = await ctx.db.insert("paths", pathData);
@@ -411,3 +412,112 @@ export const seedLemonSqueezyVariants = mutation({
     return `${variants.length} variants seeded successfully!`;
   }
 });
+
+// ─────────────────────────────────────────────────────────────────────────────
+// seedFlutterwavePlans — helper to set up your Flutterwave plans
+// Run: npx convex run seed:seedFlutterwavePlans
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const seedFlutterwavePlans = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const existing = await ctx.db.query("flutterwavePlanMaps").collect();
+    if (existing.length > 0) {
+      for (const record of existing) {
+        await ctx.db.delete(record._id);
+      }
+    }
+
+    const now = Date.now();
+
+    const plans = [
+      // USD Store Configuration
+      {
+        currency: "USD",
+        donationType: "one_time",
+        tierKey: "one_time_pwyw",
+        amount: 15.00, // Suggested $15.00
+        displayLabel: "One-Time Gift",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_3",
+        amount: 3.00, // $3.00
+        displayLabel: "$3 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_USD_PLAN_3_ID || "12345", // Plan ID from dashboard
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_7",
+        amount: 7.00, // $7.00
+        displayLabel: "$7 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_USD_PLAN_7_ID || "12346",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "USD",
+        donationType: "monthly",
+        tierKey: "monthly_15",
+        amount: 15.00, // $15.00
+        displayLabel: "$15 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_USD_PLAN_15_ID || "12347",
+        isActive: true,
+        createdAt: now,
+      },
+      // NGN Store Configuration
+      {
+        currency: "NGN",
+        donationType: "one_time",
+        tierKey: "one_time_pwyw",
+        amount: 21000.00, // Suggested ₦21,000
+        displayLabel: "One-Time Gift",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_4000",
+        amount: 4000.00, // ₦4,000
+        displayLabel: "₦4,000 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_4000_ID || "12348",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_10000",
+        amount: 10000.00, // ₦10,000
+        displayLabel: "₦10,000 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_10000_ID || "12349",
+        isActive: true,
+        createdAt: now,
+      },
+      {
+        currency: "NGN",
+        donationType: "monthly",
+        tierKey: "monthly_21000",
+        amount: 21000.00, // ₦21,000
+        displayLabel: "₦21,000 / month",
+        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_21000_ID || "12350",
+        isActive: true,
+        createdAt: now,
+      },
+    ];
+
+    for (const plan of plans) {
+      await ctx.db.insert("flutterwavePlanMaps", plan);
+    }
+
+    return `${plans.length} plans seeded successfully!`;
+  }
+});
+
