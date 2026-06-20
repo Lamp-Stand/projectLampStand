@@ -111,6 +111,15 @@ export default function PathDetailPage() {
   
   const isReviewing = !availableSession && !!lastCompletedSession;
 
+  // Align the reading schedule dates dynamically so that the current session is today
+  const activeSession = overview.sessions.find((s) => s.status === "available");
+  const currentDay = activeSession 
+    ? activeSession.dayNumber 
+    : (overview.sessions.every((s) => s.status === "completed") 
+        ? overview.sessions.length 
+        : (lastCompletedSession ? lastCompletedSession.dayNumber + 1 : 1));
+  const baseTime = Date.now() - (Math.min(currentDay, overview.sessions.length) - 1) * 86400000;
+
   return (
     <div className="relative flex flex-col min-h-screen bg-background overflow-x-hidden">
 
@@ -189,14 +198,10 @@ export default function PathDetailPage() {
           {overview.sessions.map((session) => {
             const isActive = session.status === "available";
 
-            // Compute real calendar date for this day slot
-            let dateNum: number | string = session.dayNumber;
-            let dayAbbr = "Day";
-            if (overview.startedAt) {
-              const d = new Date(overview.startedAt + (session.dayNumber - 1) * 86400000);
-              dateNum = d.getDate();
-              dayAbbr = d.toLocaleDateString("en-US", { weekday: "short" });
-            }
+            // Compute real calendar date for this day slot using the precalculated baseTime
+            const d = new Date(baseTime + (session.dayNumber - 1) * 86400000);
+            const dateNum = d.getDate();
+            const dayAbbr = d.toLocaleDateString("en-US", { weekday: "short" });
 
             return (
               <div

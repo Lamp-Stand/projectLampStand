@@ -5,9 +5,10 @@ import BottomNav from '@/components/shared/BottomNav';
 import { useQuery, useAction } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useRouter } from "next/navigation";
-import { LogOut, Mail, Phone, Compass, Globe, ChevronRight, AlertTriangle } from 'lucide-react';
+import { useRouter, usePathname } from "next/navigation";
+import { LogOut, Mail, Phone, Compass, Globe, ChevronRight, AlertTriangle, ArrowLeft } from 'lucide-react';
 import Loader from "@/components/ui/loader";
+import ConfirmationModal from "@/components/ui/ConfirmationModal";
 
 const SPIRITUAL_SEASON_LABELS: Record<string, string> = {
   uncertain_future: "Facing an Uncertain Future",
@@ -18,19 +19,51 @@ const SPIRITUAL_SEASON_LABELS: Record<string, string> = {
   none: "None / Fresh Start",
 };
 
+const profileMenuItems = [
+  {
+    id: "personal-information",
+    label: "Personal Information",
+    description: "Edit your personal details.",
+    href: "/profile/personal-information",
+  },
+  {
+    id: "manage-password",
+    label: "Manage Password",
+    description: "Manage your account password",
+    href: "/profile/manage-password",
+  },
+  {
+    id: "log-out",
+    label: "Log Out",
+    description: "Sign out of your account.",
+    href: "/logout",
+  },
+];
+
 const ProfilePage = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const { signOut } = useAuthActions();
   const me = useQuery(api.users.me);
   const activeSubscription = useQuery(api.donations.getActiveSubscription);
   const cancelSub = useAction(api.donations.cancelSubscription);
-  // const getPortalUrl = useAction(api.donations.getSubscriptionPortalUrl);
   
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [isCancellingSubscription, setIsCancellingSubscription] = useState(false);
-  // const [isManagingSubscription, setIsManagingSubscription] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
-  const handleSignOut = async () => {
+  const isActive = (path: string) => pathname === path;
+
+  const handleItemClick = (href: string) => {
+    if (href === "/logout") {
+      setShowLogoutModal(true);
+    } else {
+      router.push(href);
+    }
+  };
+
+  const handleConfirmLogout = async () => {
+    setShowLogoutModal(false);
     setIsSigningOut(true);
     try {
       await signOut();
@@ -58,23 +91,6 @@ const ProfilePage = () => {
     }
   };
 
-  /*
-  const handleManageSubscription = async () => {
-    if (!activeSubscription?.subscriptionId) return;
-    setIsManagingSubscription(true);
-    try {
-      const url = await getPortalUrl({ subscriptionId: activeSubscription.subscriptionId });
-      // Open the Lemon Squeezy portal in a new tab
-      window.open(url, "_blank");
-    } catch (err: any) {
-      console.error("Failed to get portal URL:", err);
-      alert("Could not load your subscription portal. Please try again later.");
-    } finally {
-      setIsManagingSubscription(false);
-    }
-  };
-  */
-
   if (me === undefined) {
     return (
       <div className="w-full h-screen flex items-center justify-center bg-[#FDFDFD]">
@@ -96,14 +112,24 @@ const ProfilePage = () => {
   const avatarUrl = me?.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=335E78&color=fff&size=128`;
 
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-32 relative overflow-x-hidden font-sans">
-      <header className="px-6 pt-12 pb-4">
-        <h1 className="text-2xl font-bold text-[#2A5975]">Profile</h1>
-        <p className="text-sm text-slate-500 font-medium mt-0.5">Manage your account & preferences</p>
+    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-32 relative overflow-x-hidden font-sans sm:border-slate-200">
+      {/* Header */}
+      <header className="flex items-center px-6 pt-12 pb-4">
+        <button
+          onClick={() => router.back()}
+          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
+        >
+          <ArrowLeft className="w-10 h-10" />
+        </button>
       </header>
 
+      <div className="ml-8 mt-10">
+        <h1 className="text-2xl font-semibold text-[#2A5975]">Profile</h1>
+        <p className="text-[17px] text-[#535353]">Manage your Lampstand Profile from here.</p>
+      </div>
+
       {/* User Info Card */}
-      <div className="px-6 mb-8">
+      <div className="px-6 mt-8 mb-8">
         <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm flex items-center gap-4">
           <img 
             src={avatarUrl} 
@@ -120,11 +146,30 @@ const ProfilePage = () => {
         </div>
       </div>
 
-      {/* Profile Details Section */}
+      {/* Profile Menu Items */}
+      <div className="mt-8 px-6 mb-8">
+        <div className="divide-y divide-[#535353] border-b border-[#535353]">
+          {profileMenuItems.map((item) => (
+            <button
+              key={item.id}
+              id={item.id}
+              onClick={() => handleItemClick(item.href)}
+              className={`${isActive(item.href) ? "bg-gray-50" : ""} w-full flex items-center justify-between py-4 text-left group`}
+            >
+              <div>
+                <p className="text-[19px] text-[#535353] pt-2">{item.label}</p>
+                <p className="text-[14px] text-[#535353] mt-0.5">{item.description}</p>
+              </div>
+              <ChevronRight className="w-6 h-6 stroke-[2px] text-[#335E78] flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Your Journey Details Section */}
       <div className="px-6 mb-8">
         <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Your Journey Details</h3>
         <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100">
-          
           <div className="p-4 flex items-center gap-4">
             <div className="w-10 h-10 rounded-lg bg-[#E3F0F8] flex items-center justify-center shrink-0">
               <Compass className="w-5 h-5 text-[#2A5975]" />
@@ -154,7 +199,6 @@ const ProfilePage = () => {
               <p className="text-sm font-medium text-slate-700 mt-0.5">{region}</p>
             </div>
           </div>
-
         </div>
       </div>
 
@@ -198,36 +242,14 @@ const ProfilePage = () => {
         </div>
       )}
 
-      {/* Actions */}
-      <div className="px-6 mb-12">
-        <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Preferences</h3>
-        <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100">
-          <button className="w-full p-4 flex justify-between items-center text-left hover:bg-slate-50 transition-colors">
-            <span className="text-sm font-medium text-slate-700">Account Settings</span>
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          </button>
-          <button className="w-full p-4 flex justify-between items-center text-left hover:bg-slate-50 transition-colors">
-            <span className="text-sm font-medium text-slate-700">Notifications</span>
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          </button>
-          <button className="w-full p-4 flex justify-between items-center text-left hover:bg-slate-50 transition-colors">
-            <span className="text-sm font-medium text-slate-700">Contact Support</span>
-            <ChevronRight className="w-4 h-4 text-slate-400" />
-          </button>
-        </div>
-      </div>
-
-      {/* Sign Out Button */}
-      <div className="px-6 mb-8">
-        <button
-          onClick={handleSignOut}
-          disabled={isSigningOut}
-          className="w-full py-4 px-4 bg-red-50 text-red-600 hover:bg-red-100/70 active:scale-[0.99] border border-red-200/50 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
-          {isSigningOut ? "Signing out..." : "Sign Out"}
-        </button>
-      </div>
+      {/* Logout Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showLogoutModal}
+        message={isSigningOut ? "Logging out..." : "Are you sure you want to log out?"}
+        onConfirm={handleConfirmLogout}
+        onCancel={() => setShowLogoutModal(false)}
+        idPrefix="logout"
+      />
 
       <BottomNav activeTab="profile" />
     </div>

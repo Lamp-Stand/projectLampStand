@@ -83,3 +83,25 @@ export const completeOnboarding = mutation({
     return { success: true, spiritualSeason: args.spiritualSeason };
   },
 });
+
+/**
+ * Deletes duplicate entries in the authVerificationCodes table for the active dev bypass code.
+ * Prevents Convex Auth unique() query check from crashing during dev login.
+ */
+export const cleanupDevBypassCodes = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const bypassCode = process.env.AUTH_DEV_BYPASS_CODE;
+    if (!bypassCode) return;
+
+    const duplicates = await ctx.db
+      .query("authVerificationCodes")
+      .withIndex("code", (q) => q.eq("code", bypassCode))
+      .collect();
+
+    for (const doc of duplicates) {
+      await ctx.db.delete(doc._id);
+    }
+  },
+});
+

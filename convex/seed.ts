@@ -471,46 +471,6 @@ export const seedFlutterwavePlans = mutation({
         isActive: true,
         createdAt: now,
       },
-      // NGN Store Configuration
-      {
-        currency: "NGN",
-        donationType: "one_time",
-        tierKey: "one_time_pwyw",
-        amount: 21000.00, // Suggested ₦21,000
-        displayLabel: "One-Time Gift",
-        isActive: true,
-        createdAt: now,
-      },
-      {
-        currency: "NGN",
-        donationType: "monthly",
-        tierKey: "monthly_4000",
-        amount: 4000.00, // ₦4,000
-        displayLabel: "₦4,000 / month",
-        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_4000_ID || "12348",
-        isActive: true,
-        createdAt: now,
-      },
-      {
-        currency: "NGN",
-        donationType: "monthly",
-        tierKey: "monthly_10000",
-        amount: 10000.00, // ₦10,000
-        displayLabel: "₦10,000 / month",
-        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_10000_ID || "12349",
-        isActive: true,
-        createdAt: now,
-      },
-      {
-        currency: "NGN",
-        donationType: "monthly",
-        tierKey: "monthly_21000",
-        amount: 21000.00, // ₦21,000
-        displayLabel: "₦21,000 / month",
-        flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_21000_ID || "12350",
-        isActive: true,
-        createdAt: now,
-      },
     ];
 
     for (const plan of plans) {

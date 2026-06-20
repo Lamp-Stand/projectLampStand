@@ -43,11 +43,11 @@ export default function Dashboard() {
       {/* Header */}
       <header className="flex justify-between items-center px-6 pt-12 pb-6">
         <div className="flex items-center gap-3">
-          <img 
+          {/* <img 
             src={profileImage} 
             alt="Profile" 
             className="w-12 h-12 rounded-full object-cover shadow-sm bg-slate-200" 
-          />
+          /> */}
           <div>
             <p className="text-sm text-slate-500 font-medium">Hi, {firstName}</p>
             <h1 className="text-xl font-bold text-[#2A5975]">Welcome Back</h1>
@@ -122,7 +122,7 @@ export default function Dashboard() {
       {/* Spotlight Section */}
       <div className="mb-8 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Spotlight</h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
+        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
           {/* Spotlight Card 1 */}
           <div className="shrink-0 w-64 h-36 rounded-xl bg-[#345d77] p-6 flex flex-col justify-between relative overflow-hidden shadow-sm snap-start group cursor-pointer">
             <div className="absolute right-0 bottom-0 w-[100%] h-full flex items-end justify-end">
@@ -143,12 +143,13 @@ export default function Dashboard() {
       {/* Recommended For You */}
       <div className="mb-24 pl-6">
         <h2 className="text-lg font-semibold text-slate-700 mb-4">Recommended For You</h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory">
+        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
           {discoveryPaths && (
-            <div className="group cursor-pointer shrink-0 w-60 snap-start">
-              <div className="bg-[#DCE3E8] aspect-square rounded-xl mb-3 flex items-center justify-center relative overflow-hidden shadow-sm transition-shadow group-hover:shadow-md">
+            <div className="group cursor-pointer shrink-0 w-50 snap-start">
+              <div className="bg-[rgba(212,221,228,1)] aspect-square rounded-xl mb-3 flex items-center justify-center relative overflow-hidden shadow-sm transition-shadow group-hover:shadow-md">
+                {/* Book illustration */}
                 <div className="relative w-full h-full flex items-center justify-center transform group-hover:scale-105 transition-transform">
-                   <img src={bookImg.src} alt="Fear & Anxiety" className="w-full h-full object-cover" />
+                   <img src={bookImg.src} alt="The Way of Wisdom" className="w-full h-full object-contain p-3" />
                 </div>
               </div>
               <h3 className="font-bold text-[15px] text-slate-800 mb-0.5">Fear & Anxiety</h3>

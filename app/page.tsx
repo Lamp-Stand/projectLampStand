@@ -4,8 +4,11 @@ import React, { useState, useRef } from "react";
 import Image from "next/image";
 import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
+import PhoneInput from "@/components/ui/PhoneInput";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
+import { api } from "../convex/_generated/api";
 import Loader from "@/components/ui/loader";
 
 // Must match AUTH_DEV_BYPASS_CODE set in your Convex env.
@@ -15,6 +18,7 @@ const DEV_BYPASS_CODE = "0000";
 const Page = () => {
   const router = useRouter();
   const { signIn } = useAuthActions();
+  const cleanupDevBypassCodes = useMutation(api.users.cleanupDevBypassCodes);
 
   const [email, setEmail] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
@@ -76,12 +80,21 @@ const Page = () => {
   // The backend always returns DEV_BYPASS_CODE when AUTH_DEV_BYPASS_CODE is set,
   // so we can send and immediately verify in one click.
   const handleDevLogin = async () => {
+    if (process.env.NODE_ENV !== "development") {
+      return;
+    }
     if (!email) {
       setError("Enter your email address first, then click Dev Login.");
       return;
     }
     setError(null);
     setIsLoading(true);
+
+    try {
+      await cleanupDevBypassCodes();
+    } catch (e) {
+      console.warn("Bypass code cleanup failed", e);
+    }
 
     // ── Step 1: Send OTP — retry up to 3× because the first attempt can fail
     // with 400 when the CSRF/session state is stale after a Convex dev-server
@@ -254,7 +267,7 @@ const Page = () => {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 mt-6">
+              {/* <div className="flex items-center gap-2 mt-6">
                 <div className="w-full h-px bg-[#535353]" />
                 <p className="text-[#535353] text-lg">OR</p>
                 <div className="w-full h-px bg-[#535353]" />
@@ -269,16 +282,16 @@ const Page = () => {
                   className="h-6 w-6"
                 />
                 <p>Continue with Google</p>
-              </button>
+              </button> */}
 
-              <div className="text-[#535353] text-lg mt-auto pt-10 mb-8 text-center">
+              {/* <div className="text-[#535353] text-lg mt-auto pt-10 mb-8 text-center">
                 By clicking &apos;continue&apos;, you agree to our{" "}
                 <span className="underline text-[#464646]">
                   terms and conditions
                 </span>{" "}
                 and{" "}
                 <span className="underline text-[#464646]">privacy policy</span>
-              </div>
+              </div> */}
             </>
           )}
 
@@ -353,3 +366,4 @@ const Page = () => {
 };
 
 export default Page;
+
