@@ -58,6 +58,7 @@ export default convexAuthNextjsMiddleware(
   {
     // Keep sessions alive for 30 days
     cookieConfig: { maxAge: 60 * 60 * 24 * 30 },
+    verbose: true,
   },
 );
 
