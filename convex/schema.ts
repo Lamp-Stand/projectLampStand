@@ -240,4 +240,9 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_currency_donationType", ["currency", "donationType"])
     .index("by_tierKey", ["tierKey"]),
+
+  waitlist: defineTable({
+    email: v.string(),
+    joinedAt: v.number(),
+  }).index("by_email", ["email"]),
 });

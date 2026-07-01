@@ -220,7 +220,7 @@ const Page = () => {
           {currentStep === 1 && (
             <>
               <div>
-                <h1 className="text-2xl font-bold text-[#335E78]">
+                <h1 className="text-2xl font-bold text-[#335E78] mt-10">
                   Welcome to Lampstand!
                 </h1>
                 <p className="text-[#535353] text-lg">

@@ -72,8 +72,12 @@ export const ResendOTP = Email({
       `[OTP] code: ${token} → ${isRedirecting ? `${email} (redirected to ${to})` : email}`
     );
 
+    const fromAddress = devRedirect
+      ? "LampStand <onboarding@resend.dev>"
+      : "LampStand <no-reply@lampstandapp.net>";
+
     const { error } = await resend.emails.send({
-      from: "LampStand <onboarding@resend.dev>",
+      from: fromAddress,
       to: [to],
       subject: isRedirecting
         ? `[DEV] OTP for ${email} — code: ${token}`

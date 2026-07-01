@@ -63,6 +63,12 @@ const OnboardingPage = () => {
 
   // Route returning users who already completed onboarding to dashboard
   useEffect(() => {
+    if (process.env.NODE_ENV === "development" && (me === null || me === undefined)) {
+      // In local development, bypass auth redirect to allow editing/previewing the UI
+      setStep("profile");
+      return;
+    }
+
     if (me === undefined) return; // still loading
     if (me === null) {
       router.replace("/"); // not authenticated
@@ -87,6 +93,11 @@ const OnboardingPage = () => {
     setError(null);
     setIsLoading(true);
     try {
+      if (process.env.NODE_ENV === "development" && me === null) {
+        // Dev mode mock bypass
+        setStep("season");
+        return;
+      }
       await updateProfile({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
@@ -107,6 +118,11 @@ const OnboardingPage = () => {
     setError(null);
     setIsLoading(true);
     try {
+      if (process.env.NODE_ENV === "development" && me === null) {
+        // Dev mode mock bypass
+        router.push("/dashboard");
+        return;
+      }
       await completeOnboarding({ spiritualSeason: selectedSeason });
       router.push("/dashboard");
     } catch {
@@ -128,12 +144,31 @@ const OnboardingPage = () => {
 
   return (
     <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
+      {process.env.NODE_ENV === "development" && me === null && (
+        <div className="bg-[#EEF4F8] border border-[#335E78]/20 text-[#335E78] px-4 py-2.5 rounded-xl mb-6 flex items-center justify-between text-sm font-medium">
+          <span className="flex items-center gap-1.5">🛠️ Dev Preview Mode (Unauthenticated)</span>
+          <div className="flex gap-4">
+            <button
+              onClick={() => setStep("profile")}
+              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "profile" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
+            >
+              Step 1: Profile
+            </button>
+            <button
+              onClick={() => setStep("season")}
+              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "season" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
+            >
+              Step 2: Season
+            </button>
+          </div>
+        </div>
+      )}
       <Image
         src="/logo.svg"
         alt="logo"
         width={400}
         height={400}
-        className="h-30 w-30 -ml-7"
+        className="h-15 w-15 -ml-7"
       />
 
       {/* ── Step 1: Profile ───────────────────────────────────────────────── */}
