@@ -171,7 +171,7 @@ export default function SupportPage() {
     const tier = selectedMonthlyTier;
     if (!tier) {
       if (customMonthlyAmount && !isNaN(parseFloat(customMonthlyAmount))) {
-        const suggestedTier = currency === "NGN" ? "₦7,000 / month" : "$7 / month";
+        const suggestedTier = currency === "NGN" ? "₦5,000 / month" : "$7 / month";
         return `Subscribe to ${suggestedTier}`;
       }
       return "Give Monthly";
@@ -186,7 +186,7 @@ export default function SupportPage() {
     }
 
     if (currency === "NGN") {
-      const ngnAmount = usdAmount === 3 ? "3,000" : usdAmount === 7 ? "7,000" : "15,000";
+      const ngnAmount = usdAmount === 3 ? "2,500" : usdAmount === 7 ? "5,000" : "10,000";
       return `Subscribe for ₦${ngnAmount} / month`;
     }
 
@@ -254,7 +254,7 @@ export default function SupportPage() {
 
           {/* Preset Buttons */}
           <div className="grid grid-cols-3 gap-3">
-            {(currency === "NGN" ? [2500, 5000, 10000] : [5, 15, 30]).map((amount) => {
+            {(currency === "NGN" ? [3000, 7000, 15000] : [5, 15, 30]).map((amount) => {
               const isSelected = selectedOneTimePreset === amount;
               return (
                 <button
@@ -318,9 +318,9 @@ export default function SupportPage() {
           <div className="grid grid-cols-3 gap-3">
             {(currency === "NGN"
               ? [
-                  { label: "₦3,000", sub: "PER MONTH", key: "monthly_ngn_3" },
-                  { label: "₦7,000", sub: "PER MONTH", key: "monthly_ngn_7" },
-                  { label: "₦15,000", sub: "PER MONTH", key: "monthly_ngn_15" },
+                  { label: "₦2,500", sub: "PER MONTH", key: "monthly_ngn_3" },
+                  { label: "₦5,000", sub: "PER MONTH", key: "monthly_ngn_7" },
+                  { label: "₦10,000", sub: "PER MONTH", key: "monthly_ngn_15" },
                 ]
               : [
                   { label: "$3", sub: "PER MONTH", key: "monthly_3" },
@@ -368,7 +368,7 @@ export default function SupportPage() {
             />
             {customMonthlyAmount && (
               <p className="text-[10px] text-amber-600 font-medium">
-                Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦7,000" : "$7"} plan. For specific values, please select a preset tier above.
+                Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦5,000" : "$7"} plan. For specific values, please select a preset tier above.
               </p>
             )}
           </div>

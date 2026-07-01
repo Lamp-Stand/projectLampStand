@@ -10,12 +10,12 @@ import Image from "next/image";
 
 const EXCHANGE_RATES: Record<string, number> = {
   USD: 1.0,
-  NGN: 1600.0, // ₦1,600 per $1
-  GBP: 0.79,   // £0.79 per $1
-  EUR: 0.93,   // €0.93 per $1
-  CAD: 1.37,   // C$1.37 per $1
-  AUD: 1.50,   // A$1.50 per $1
-  JPY: 161.0,  // ¥161 per $1
+  NGN: 1383.63, // ₦1383.63 per $1
+  GBP: 0.75,   // £0.75 per $1
+  EUR: 0.88,   // €0.88 per $1
+  CAD: 1.42,   // C$1.42 per $1
+  AUD: 1.45,   // A$1.45 per $1
+  JPY: 162.55,  // ¥162.55 per $1
 };
 
 const CURRENCY_SYMBOLS: Record<string, string> = {
@@ -171,7 +171,7 @@ export default function SupportPage() {
     const tier = selectedMonthlyTier;
     if (!tier) {
       if (customMonthlyAmount && !isNaN(parseFloat(customMonthlyAmount))) {
-        const suggestedTier = currency === "NGN" ? "₦7,000 / month" : "$7 / month";
+        const suggestedTier = currency === "NGN" ? "₦5,000 / month" : "$7 / month";
         return `Subscribe to ${suggestedTier}`;
       }
       return "Give Monthly";
@@ -186,7 +186,7 @@ export default function SupportPage() {
     }
 
     if (currency === "NGN") {
-      const ngnAmount = usdAmount === 3 ? "3,000" : usdAmount === 7 ? "7,000" : "15,000";
+      const ngnAmount = usdAmount === 3 ? "2,500" : usdAmount === 7 ? "5,000" : "10,000";
       return `Subscribe for ₦${ngnAmount} / month`;
     }
 
@@ -254,7 +254,7 @@ export default function SupportPage() {
 
           {/* Preset Buttons */}
           <div className="grid grid-cols-3 gap-3">
-            {(currency === "NGN" ? [2500, 5000, 10000] : [5, 15, 30]).map((amount) => {
+            {(currency === "NGN" ? [3000, 7000, 15000] : [5, 15, 30]).map((amount) => {
               const isSelected = selectedOneTimePreset === amount;
               return (
                 <button
@@ -318,9 +318,9 @@ export default function SupportPage() {
           <div className="grid grid-cols-3 gap-3">
             {(currency === "NGN"
               ? [
-                  { label: "₦3,000", sub: "PER MONTH", key: "monthly_ngn_3" },
-                  { label: "₦7,000", sub: "PER MONTH", key: "monthly_ngn_7" },
-                  { label: "₦15,000", sub: "PER MONTH", key: "monthly_ngn_15" },
+                  { label: "₦2,500", sub: "PER MONTH", key: "monthly_ngn_3" },
+                  { label: "₦5,000", sub: "PER MONTH", key: "monthly_ngn_7" },
+                  { label: "₦10,000", sub: "PER MONTH", key: "monthly_ngn_15" },
                 ]
               : [
                   { label: "$3", sub: "PER MONTH", key: "monthly_3" },
@@ -368,7 +368,7 @@ export default function SupportPage() {
             />
             {customMonthlyAmount && (
               <p className="text-[10px] text-amber-600 font-medium">
-                Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦7,000" : "$7"} plan. For specific values, please select a preset tier above.
+                Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦5,000" : "$7"} plan. For specific values, please select a preset tier above.
               </p>
             )}
           </div>

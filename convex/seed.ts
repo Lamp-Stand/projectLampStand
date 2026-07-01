@@ -476,7 +476,7 @@ export const seedFlutterwavePlans = mutation({
         currency: "NGN",
         donationType: "one_time",
         tierKey: "one_time_pwyw",
-        amount: 5000.00, // Suggested ₦5,000
+        amount: 7000.00, // Suggested ₦7,000
         displayLabel: "One-Time Gift",
         isActive: true,
         createdAt: now,
@@ -485,8 +485,8 @@ export const seedFlutterwavePlans = mutation({
         currency: "NGN",
         donationType: "monthly",
         tierKey: "monthly_ngn_3",
-        amount: 3000.00, // ₦3,000
-        displayLabel: "₦3,000 / month",
+        amount: 2500.00, // ₦2,500
+        displayLabel: "₦2,500 / month",
         flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_3_ID || "YOUR_NGN_PLAN_3_ID",
         isActive: true,
         createdAt: now,
@@ -495,8 +495,8 @@ export const seedFlutterwavePlans = mutation({
         currency: "NGN",
         donationType: "monthly",
         tierKey: "monthly_ngn_7",
-        amount: 7000.00, // ₦7,000
-        displayLabel: "₦7,000 / month",
+        amount: 5000.00, // ₦5,000
+        displayLabel: "₦5,000 / month",
         flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_7_ID || "YOUR_NGN_PLAN_7_ID",
         isActive: true,
         createdAt: now,
@@ -505,8 +505,8 @@ export const seedFlutterwavePlans = mutation({
         currency: "NGN",
         donationType: "monthly",
         tierKey: "monthly_ngn_15",
-        amount: 15000.00, // ₦15,000
-        displayLabel: "₦15,000 / month",
+        amount: 10000.00, // ₦10,000
+        displayLabel: "₦10,000 / month",
         flutterwavePlanId: process.env.FLUTTERWAVE_NGN_PLAN_15_ID || "YOUR_NGN_PLAN_15_ID",
         isActive: true,
         createdAt: now,
