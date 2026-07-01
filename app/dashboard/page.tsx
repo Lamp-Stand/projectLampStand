@@ -53,10 +53,10 @@ export default function Dashboard() {
             <h1 className="text-xl font-bold text-[#2A5975]">Welcome Back</h1>
           </div>
         </div>
-        <button className="relative p-2 rounded-full hover:bg-slate-100 transition-colors">
+        {/* <button className="relative p-2 rounded-full hover:bg-slate-100 transition-colors">
           <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#FDFDFD]"></span>
           <Bell className="w-6 h-6 text-[#2A5975]" />
-        </button>
+        </button> */}
       </header>
 
       {/* Active Path Banner */}

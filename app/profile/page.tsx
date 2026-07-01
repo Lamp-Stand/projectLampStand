@@ -26,12 +26,12 @@ const profileMenuItems = [
     description: "Edit your personal details.",
     href: "/profile/personal-information",
   },
-  {
-    id: "manage-password",
-    label: "Manage Password",
-    description: "Manage your account password",
-    href: "/profile/manage-password",
-  },
+  // {
+  //   id: "manage-password",
+  //   label: "Manage Password",
+  //   description: "Manage your account password",
+  //   href: "/profile/manage-password",
+  // },
   {
     id: "log-out",
     label: "Log Out",

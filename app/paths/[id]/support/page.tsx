@@ -8,10 +8,32 @@ import { useState } from "react";
 import { Id } from "@/convex/_generated/dataModel";
 import Image from "next/image";
 
+const EXCHANGE_RATES: Record<string, number> = {
+  USD: 1.0,
+  NGN: 1600.0, // ₦1,600 per $1
+  GBP: 0.79,   // £0.79 per $1
+  EUR: 0.93,   // €0.93 per $1
+  CAD: 1.37,   // C$1.37 per $1
+  AUD: 1.50,   // A$1.50 per $1
+  JPY: 161.0,  // ¥161 per $1
+};
+
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: "$",
+  NGN: "₦",
+  GBP: "£",
+  EUR: "€",
+  CAD: "C$",
+  AUD: "A$",
+  JPY: "¥",
+};
+
 export default function SupportPage() {
   const router = useRouter();
   const params = useParams();
   const pathId = params.id as string;
+
+  const [currency, setCurrency] = useState<string>("USD");
 
   // By default, no preset amount buttons are active/selected.
   const [selectedOneTimePreset, setSelectedOneTimePreset] = useState<number | null>(null);
@@ -26,6 +48,14 @@ export default function SupportPage() {
   const initializeOneTime = useAction(api.donations.initializeOneTimeDonation);
   const initializeMonthly = useAction(api.donations.initializeMonthlyDonation);
   const recordSkip = useMutation(api.donations.recordDonationSkip);
+
+  const handleCurrencyChange = (newCurrency: string) => {
+    setCurrency(newCurrency);
+    setSelectedOneTimePreset(null);
+    setCustomOneTimeAmount("");
+    setSelectedMonthlyTier(null);
+    setCustomMonthlyAmount("");
+  };
 
   const handleMaybeLater = async () => {
     await recordSkip({
@@ -49,10 +79,18 @@ export default function SupportPage() {
         return;
       }
 
-      const amountMinor = Math.floor((finalAmount as number) * 100);
+      let amountMinor = 0;
+      if (currency === "NGN") {
+        amountMinor = Math.floor((finalAmount as number) * 100);
+      } else {
+        // Convert USD to target currency equivalent
+        const rate = EXCHANGE_RATES[currency] || 1.0;
+        const convertedAmount = (finalAmount as number) * rate;
+        amountMinor = Math.floor(convertedAmount * 100);
+      }
 
       const { checkoutUrl } = await initializeOneTime({
-        currency: "USD",
+        currency,
         amountMinor,
         triggerContext: "post_debrief",
         returnUrl: `${window.location.origin}/paths/${pathId}`,
@@ -67,11 +105,24 @@ export default function SupportPage() {
   };
 
   const handleMonthlySubmit = async (tierOverride?: string) => {
-    const tier = tierOverride || selectedMonthlyTier;
+    let tier = tierOverride || selectedMonthlyTier;
     if (!tier) {
       alert("Please select a monthly tier first.");
       return;
     }
+
+    // Map USD tier keys to NGN tier keys if NGN is selected
+    if (currency === "NGN") {
+      if (tier === "monthly_3") tier = "monthly_ngn_3";
+      if (tier === "monthly_7") tier = "monthly_ngn_7";
+      if (tier === "monthly_15") tier = "monthly_ngn_15";
+    } else {
+      // If any other currency (e.g. GBP, EUR, JPY), fall back to standard USD plans
+      if (tier === "monthly_ngn_3") tier = "monthly_3";
+      if (tier === "monthly_ngn_7") tier = "monthly_7";
+      if (tier === "monthly_ngn_15") tier = "monthly_15";
+    }
+
     setIsMonthlyInitializing(true);
     try {
       const { checkoutUrl } = await initializeMonthly({
@@ -86,6 +137,67 @@ export default function SupportPage() {
     } finally {
       setIsMonthlyInitializing(false);
     }
+  };
+
+  const getOneTimeButtonLabel = () => {
+    let finalAmount = selectedOneTimePreset;
+    if (finalAmount === null) {
+      finalAmount = parseFloat(customOneTimeAmount);
+    }
+
+    if (!finalAmount || isNaN(finalAmount) || finalAmount <= 0) {
+      return "Give with Card";
+    }
+
+    if (currency === "USD") {
+      return `Give $${finalAmount.toFixed(2)}`;
+    }
+
+    if (currency === "NGN") {
+      return `Give ₦${finalAmount.toLocaleString()}`;
+    }
+
+    const rate = EXCHANGE_RATES[currency] || 1.0;
+    const symbol = CURRENCY_SYMBOLS[currency] || currency;
+    const converted = finalAmount * rate;
+    const formattedConverted = currency === "JPY"
+      ? Math.round(converted).toLocaleString()
+      : converted.toFixed(2);
+
+    return `Give $${finalAmount.toFixed(2)} (approx. ${symbol}${formattedConverted})`;
+  };
+
+  const getMonthlyButtonLabel = () => {
+    const tier = selectedMonthlyTier;
+    if (!tier) {
+      if (customMonthlyAmount && !isNaN(parseFloat(customMonthlyAmount))) {
+        const suggestedTier = currency === "NGN" ? "₦7,000 / month" : "$7 / month";
+        return `Subscribe to ${suggestedTier}`;
+      }
+      return "Give Monthly";
+    }
+
+    let usdAmount = 7;
+    if (tier.includes("3")) usdAmount = 3;
+    if (tier.includes("15")) usdAmount = 15;
+
+    if (currency === "USD") {
+      return `Subscribe for $${usdAmount} / month`;
+    }
+
+    if (currency === "NGN") {
+      const ngnAmount = usdAmount === 3 ? "3,000" : usdAmount === 7 ? "7,000" : "15,000";
+      return `Subscribe for ₦${ngnAmount} / month`;
+    }
+
+    const rate = EXCHANGE_RATES[currency] || 1.0;
+    const symbol = CURRENCY_SYMBOLS[currency] || currency;
+    const converted = usdAmount * rate;
+    const formattedConverted = currency === "JPY"
+      ? Math.round(converted).toLocaleString()
+      : converted.toFixed(2);
+
+    return `Subscribe for $${usdAmount}/mo (approx. ${symbol}${formattedConverted}/mo)`;
   };
 
   return (
@@ -114,6 +226,24 @@ export default function SupportPage() {
         </p>
       </div>
 
+      {/* Currency Selector */}
+      <div className="mb-6 bg-slate-50 border border-slate-200 p-3 rounded-lg flex items-center justify-between">
+        <span className="text-xs font-semibold text-slate-500">Pay In Your Local Currency:</span>
+        <select
+          value={currency}
+          onChange={(e) => handleCurrencyChange(e.target.value)}
+          className="bg-white border border-slate-200 rounded-md px-3 py-1.5 text-xs font-bold text-[#335E78] focus:outline-none"
+        >
+          <option value="USD">USD ($)</option>
+          <option value="NGN">NGN (₦)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="CAD">CAD (C$)</option>
+          <option value="AUD">AUD (A$)</option>
+          <option value="JPY">JPY (¥)</option>
+        </select>
+      </div>
+
       <div className="space-y-8">
         {/* 1.) One-Time Gift */}
         <div className="space-y-4">
@@ -124,7 +254,7 @@ export default function SupportPage() {
 
           {/* Preset Buttons */}
           <div className="grid grid-cols-3 gap-3">
-            {[5, 15, 30].map((amount) => {
+            {(currency === "NGN" ? [2500, 5000, 10000] : [5, 15, 30]).map((amount) => {
               const isSelected = selectedOneTimePreset === amount;
               return (
                 <button
@@ -139,7 +269,7 @@ export default function SupportPage() {
                       : "border-slate-200 hover:bg-slate-50 text-slate-600 bg-white"
                   }`}
                 >
-                  ${amount}
+                  {currency === "NGN" ? `₦${amount.toLocaleString()}` : `$${amount}`}
                 </button>
               );
             })}
@@ -148,11 +278,11 @@ export default function SupportPage() {
           {/* Custom Input */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-[#5A7181]">
-              Give Another Amount
+              Give Another Amount ({currency === "NGN" ? "₦" : "$"})
             </label>
             <input
               type="number"
-              placeholder="Enter Amount"
+              placeholder={currency === "NGN" ? "Enter Amount (₦)" : "Enter Amount ($)"}
               value={customOneTimeAmount}
               onChange={(e) => {
                 setCustomOneTimeAmount(e.target.value);
@@ -167,7 +297,7 @@ export default function SupportPage() {
             disabled={isOneTimeInitializing}
             className="w-full bg-[#335E78] hover:bg-[#2C526A] text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
           >
-            {isOneTimeInitializing ? "Preparing..." : "Give with Card"}
+            {isOneTimeInitializing ? "Preparing..." : getOneTimeButtonLabel()}
           </button>
         </div>
 
@@ -178,13 +308,26 @@ export default function SupportPage() {
             <p className="text-xs text-slate-500 mt-0.5">Help us build and maintain the vision.</p>
           </div>
 
+          {currency !== "USD" && currency !== "NGN" && (
+            <p className="text-[11px] text-slate-500 italic bg-slate-50 p-2.5 rounded border border-slate-100">
+              * Note: Recurring monthly support is billed in USD and automatically converted by your bank.
+            </p>
+          )}
+
           {/* Preset Buttons */}
           <div className="grid grid-cols-3 gap-3">
-            {[
-              { label: "$3", sub: "PER MONTH", key: "monthly_3" },
-              { label: "$7", sub: "PER MONTH", key: "monthly_7" },
-              { label: "$15", sub: "PER MONTH", key: "monthly_15" },
-            ].map((tier) => {
+            {(currency === "NGN"
+              ? [
+                  { label: "₦3,000", sub: "PER MONTH", key: "monthly_ngn_3" },
+                  { label: "₦7,000", sub: "PER MONTH", key: "monthly_ngn_7" },
+                  { label: "₦15,000", sub: "PER MONTH", key: "monthly_ngn_15" },
+                ]
+              : [
+                  { label: "$3", sub: "PER MONTH", key: "monthly_3" },
+                  { label: "$7", sub: "PER MONTH", key: "monthly_7" },
+                  { label: "$15", sub: "PER MONTH", key: "monthly_15" },
+                ]
+            ).map((tier) => {
               const isSelected = selectedMonthlyTier === tier.key;
               return (
                 <button
@@ -211,11 +354,11 @@ export default function SupportPage() {
           {/* Custom Input */}
           <div className="space-y-2">
             <label className="block text-sm font-semibold text-[#5A7181]">
-              Give Another Amount
+              Give Another Amount ({currency === "NGN" ? "₦" : "$"})
             </label>
             <input
               type="number"
-              placeholder="Enter Amount"
+              placeholder={currency === "NGN" ? "Enter Amount (₦)" : "Enter Amount ($)"}
               value={customMonthlyAmount}
               onChange={(e) => {
                 setCustomMonthlyAmount(e.target.value);
@@ -225,7 +368,7 @@ export default function SupportPage() {
             />
             {customMonthlyAmount && (
               <p className="text-[10px] text-amber-600 font-medium">
-                Note: Custom monthly amounts will be redirected to our suggested $7 plan. For specific values, please select a preset tier above.
+                Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦7,000" : "$7"} plan. For specific values, please select a preset tier above.
               </p>
             )}
           </div>
@@ -233,7 +376,7 @@ export default function SupportPage() {
           <button
             onClick={async () => {
               if (customMonthlyAmount) {
-                await handleMonthlySubmit("monthly_7");
+                await handleMonthlySubmit(currency === "NGN" ? "monthly_ngn_7" : "monthly_7");
               } else {
                 await handleMonthlySubmit();
               }
@@ -241,7 +384,7 @@ export default function SupportPage() {
             disabled={isMonthlyInitializing}
             className="w-full bg-[#335E78] hover:bg-[#2C526A] text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
           >
-            {isMonthlyInitializing ? "Preparing..." : "Give with Card"}
+            {isMonthlyInitializing ? "Preparing..." : getMonthlyButtonLabel()}
           </button>
         </div>
 

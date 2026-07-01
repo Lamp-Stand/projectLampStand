@@ -18,6 +18,7 @@ import type * as otp_ResendOTP from "../otp/ResendOTP.js";
 import type * as paths from "../paths.js";
 import type * as seed from "../seed.js";
 import type * as users from "../users.js";
+import type * as waitlist from "../waitlist.js";
 import type * as webhook from "../webhook.js";
 
 import type {
@@ -37,6 +38,7 @@ declare const fullApi: ApiFromModules<{
   paths: typeof paths;
   seed: typeof seed;
   users: typeof users;
+  waitlist: typeof waitlist;
   webhook: typeof webhook;
 }>;
 

@@ -43,13 +43,9 @@ export const initializeOneTimeDonation = action({
     if (args.currency === "NGN" && args.amountMinor < 100000) {
       throw new Error("NGN minimum is ₦1,000");
     }
-
-    const planData: { amount: number; displayLabel: string } | null = await ctx.runQuery(
-      internal.donations.getFlutterwavePwywPlan,
-      { currency: args.currency }
-    );
-    
-    if (!planData) throw new Error("No PWYW plan found for " + args.currency);
+    if (args.amountMinor <= 0) {
+      throw new Error("Amount must be greater than zero");
+    }
 
     const donationId: Id<"donations"> = await ctx.runMutation(
       internal.donations.createInitializedDonationFlutterwave,
@@ -581,9 +577,10 @@ export const markStaleDonationsAbandoned = internalMutation({
 export const getDonationConfig = query({
   args: {
     countryCode: v.optional(v.string()),
+    currency: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const currency = "USD";
+    const currency = args.currency || "USD";
     
     const plans = await ctx.db
       .query("flutterwavePlanMaps")
@@ -697,9 +694,22 @@ export const createInitializedDonationFlutterwave = internalMutation({
     flutterwavePlanId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const formatted = args.currency === "USD" 
-      ? `$${(args.amountMinor / 100).toFixed(2)}` 
-      : `₦${(args.amountMinor / 100).toLocaleString()}`;
+    let formatted = `${args.currency} ${(args.amountMinor / 100).toLocaleString()}`;
+    if (args.currency === "USD") {
+      formatted = `$${(args.amountMinor / 100).toFixed(2)}`;
+    } else if (args.currency === "NGN") {
+      formatted = `₦${(args.amountMinor / 100).toLocaleString()}`;
+    } else if (args.currency === "GBP") {
+      formatted = `£${(args.amountMinor / 100).toLocaleString()}`;
+    } else if (args.currency === "EUR") {
+      formatted = `€${(args.amountMinor / 100).toLocaleString()}`;
+    } else if (args.currency === "CAD") {
+      formatted = `C$${(args.amountMinor / 100).toLocaleString()}`;
+    } else if (args.currency === "AUD") {
+      formatted = `A$${(args.amountMinor / 100).toLocaleString()}`;
+    } else if (args.currency === "JPY") {
+      formatted = `¥${(args.amountMinor / 100).toLocaleString()}`;
+    }
       
     return await ctx.db.insert("donations", {
       userId: args.userId,
