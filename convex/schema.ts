@@ -155,7 +155,7 @@ export default defineSchema({
   // ── System 5: Donations (schema only — no mutations yet) ───────────────
 
   donations: defineTable({
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
     pathId: v.optional(v.id("paths")),
     triggerContext: v.string(), // "post_debrief" | "profile_tab"
     currency: v.string(), // "USD" | "NGN"

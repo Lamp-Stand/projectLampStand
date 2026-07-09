@@ -35,7 +35,6 @@ export const initializeOneTimeDonation = action({
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
 
     if (args.currency === "USD" && args.amountMinor < 100) {
       throw new Error("USD minimum is $1.00");
@@ -50,7 +49,7 @@ export const initializeOneTimeDonation = action({
     const donationId: Id<"donations"> = await ctx.runMutation(
       internal.donations.createInitializedDonationFlutterwave,
       {
-        userId,
+        userId: userId || undefined,
         currency: args.currency,
         amountMinor: args.amountMinor,
         donationType: "one_time",
@@ -59,7 +58,7 @@ export const initializeOneTimeDonation = action({
       }
     );
 
-    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId });
+    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId: userId || undefined });
 
     try {
       const response: Response = await fetch("https://api.flutterwave.com/v3/payments", {
@@ -75,11 +74,11 @@ export const initializeOneTimeDonation = action({
           redirect_url: args.returnUrl,
           meta: {
             donationId: donationId,
-            userId: userId,
+            ...(userId ? { userId } : {}),
             ...(args.spiritualSeason ? { spiritualSeason: args.spiritualSeason } : {}),
           },
           customer: {
-            email: userEmail || "user@lampstand.com",
+            email: userEmail || "anonymous@lampstand.com",
           },
           customizations: {
             title: "LampStand Support",
@@ -121,7 +120,6 @@ export const initializeMonthlyDonation = action({
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
-    if (!userId) throw new Error("Unauthenticated");
 
     const planData: { flutterwavePlanId: string; currency: string; amount: number; displayLabel: string } | null = await ctx.runQuery(
       internal.donations.getFlutterwaveSubscriptionPlan,
@@ -137,7 +135,7 @@ export const initializeMonthlyDonation = action({
     const donationId: Id<"donations"> = await ctx.runMutation(
       internal.donations.createInitializedDonationFlutterwave,
       {
-        userId,
+        userId: userId || undefined,
         currency: planData.currency,
         amountMinor,
         donationType: "monthly",
@@ -147,7 +145,7 @@ export const initializeMonthlyDonation = action({
       }
     );
 
-    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId });
+    const userEmail = await ctx.runQuery(internal.donations.getUserEmail, { userId: userId || undefined });
 
     try {
       const response: Response = await fetch("https://api.flutterwave.com/v3/payments", {
@@ -164,11 +162,11 @@ export const initializeMonthlyDonation = action({
           redirect_url: args.returnUrl,
           meta: {
             donationId: donationId,
-            userId: userId,
+            ...(userId ? { userId } : {}),
             ...(args.spiritualSeason ? { spiritualSeason: args.spiritualSeason } : {}),
           },
           customer: {
-            email: userEmail || "user@lampstand.com",
+            email: userEmail || "anonymous@lampstand.com",
           },
           customizations: {
             title: "LampStand Support",
@@ -636,8 +634,9 @@ export const getActiveSubscription = query({
 // ─── INTERNAL FLUTTERWAVE MUTATIONS & QUERIES ──────────────────────────────
 
 export const getUserEmail = internalQuery({
-  args: { userId: v.id("users") },
+  args: { userId: v.optional(v.id("users")) },
   handler: async (ctx, args) => {
+    if (!args.userId) return "";
     const user = await ctx.db.get(args.userId);
     return user?.email || "";
   },
@@ -685,7 +684,7 @@ export const getFlutterwaveSubscriptionPlan = internalQuery({
 
 export const createInitializedDonationFlutterwave = internalMutation({
   args: {
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
     currency: v.string(),
     amountMinor: v.number(),
     donationType: v.string(),
