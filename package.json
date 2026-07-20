@@ -13,6 +13,8 @@
     "@convex-dev/auth": "^0.0.92",
     "@oslojs/crypto": "^1.0.1",
     "convex": "^1.38.0",
+    "country-flag-icons": "^1.6.20",
+    "libphonenumber-js": "^1.13.8",
     "lucide-react": "^1.8.0",
     "next": "16.2.6",
     "react": "19.2.6",

@@ -7,6 +7,8 @@ import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { getCountries, getCountryCallingCode } from "libphonenumber-js";
+import * as Flags from "country-flag-icons/react/3x2";
 
 // ── Spiritual Season Options ────────────────────────────────────────────────
 
@@ -43,6 +45,11 @@ const SEASONS = [
   },
 ] as const;
 
+const Flag = ({ countryCode }: { countryCode: string }) => {
+  const FlagComponent = Flags[countryCode.toUpperCase() as keyof typeof Flags];
+  return <FlagComponent />;
+};
+
 // ── Main Component ──────────────────────────────────────────────────────────
 
 const OnboardingPage = () => {
@@ -57,13 +64,18 @@ const OnboardingPage = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [selectedCountry, setSelectedCountry] = useState("NG");
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Route returning users who already completed onboarding to dashboard
   useEffect(() => {
-    if (process.env.NODE_ENV === "development" && (me === null || me === undefined)) {
+    if (
+      process.env.NODE_ENV === "development" &&
+      (me === null || me === undefined)
+    ) {
       // In local development, bypass auth redirect to allow editing/previewing the UI
       setStep("profile");
       return;
@@ -86,6 +98,23 @@ const OnboardingPage = () => {
     setStep(me.firstName && me.lastName ? "season" : "profile");
   }, [me, router]);
 
+  // Keep `countryCode` in sync with selected country
+  useEffect(() => {
+    try {
+      if (selectedCountry) {
+        setCountryCode(`+${getCountryCallingCode(selectedCountry as any)}`);
+        // If the phone number already contains the full international prefix,
+        // strip it so the input stays as the local number portion.
+        const prefix = `+${getCountryCallingCode(selectedCountry as any)}`;
+        if (phoneNumber.startsWith(prefix)) {
+          setPhoneNumber(phoneNumber.slice(prefix.length));
+        }
+      }
+    } catch (e) {
+      // fallback: do nothing
+    }
+  }, [selectedCountry]);
+
   // ── Step 1: Profile form ──────────────────────────────────────────────────
 
   const handleSaveProfile = async () => {
@@ -101,7 +130,7 @@ const OnboardingPage = () => {
       await updateProfile({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phoneNumber: phoneNumber.trim() || undefined,
+        phoneNumber: `${countryCode}${phoneNumber.trim()}` || undefined,
       });
       setStep("season");
     } catch {
@@ -132,7 +161,26 @@ const OnboardingPage = () => {
     }
   };
 
+  const getCountryCodeFromPhoneNumber = (
+    phoneNumber: string,
+  ): string | null => {
+    const countries = getCountries();
+    for (const country of countries) {
+      const countryCode = `+${getCountryCallingCode(country)}`;
+      if (phoneNumber.startsWith(countryCode)) {
+        return countryCode;
+      }
+    }
+    return null;
+  };
+
   // ── Render ────────────────────────────────────────────────────────────────
+
+  const countries = getCountries();
+  const regionNames =
+    typeof Intl !== "undefined" && (Intl as any).DisplayNames
+      ? new (Intl as any).DisplayNames(["en"], { type: "region" })
+      : null;
 
   if (step === "loading") {
     return (
@@ -146,7 +194,9 @@ const OnboardingPage = () => {
     <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
       {process.env.NODE_ENV === "development" && me === null && (
         <div className="bg-[#EEF4F8] border border-[#335E78]/20 text-[#335E78] px-4 py-2.5 rounded-xl mb-6 flex items-center justify-between text-sm font-medium">
-          <span className="flex items-center gap-1.5">🛠️ Dev Preview Mode (Unauthenticated)</span>
+          <span className="flex items-center gap-1.5">
+            🛠️ Dev Preview Mode (Unauthenticated)
+          </span>
           <div className="flex gap-4">
             <button
               onClick={() => setStep("profile")}
@@ -208,41 +258,34 @@ const OnboardingPage = () => {
               />
             </div>
 
-            <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
-                Phone Number (optional)
-              </label>
-              <div className="relative">
-                <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
-                  <div className="flex w-4.5 h-3 rounded-sm overflow-hidden">
-                    <div className="w-1/3 bg-[#008751] h-full" />
-                    <div className="w-1/3 bg-white h-full" />
-                    <div className="w-1/3 bg-[#008751] h-full" />
-                  </div>
-                  <svg
-                    width="10"
-                    height="6"
-                    viewBox="0 0 10 6"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M1 1L5 5L9 1"
-                      stroke="#535353"
-                      strokeWidth="1.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+            <div className="border border-[#e5e7eb] rounded-lg flex items-center h-13 focus-within:border-[#335E78]">
+              <div className="flex items-center px-3 border-r border-[#e5e7eb]">
+                <div className="w-6 h-4 mr-2">
+                  <Flag countryCode={selectedCountry || "NG"} />
                 </div>
-                <input
-                  className="w-full h-13 pl-15 pr-4 border border-[#e5e7eb] rounded-lg outline-none focus:border-[#335E78] transition-colors"
-                  placeholder="+234"
-                  type="tel"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                />
+
+                <select
+                  value={selectedCountry}
+                  onChange={(e) => setSelectedCountry(e.target.value)}
+                  className="bg-transparent outline-none text-sm appearance-none"
+                >
+                  {countries.map((c) => (
+                    <option key={c} value={c}>
+                      {regionNames?.of(c)} (+{getCountryCallingCode(c as any)})
+                    </option>
+                  ))}
+                </select>
               </div>
+
+              <input
+                className="flex-1 px-4 h-full outline-none"
+                placeholder={countryCode || "+234"}
+                type="tel"
+                value={phoneNumber}
+                onChange={(e) =>
+                  setPhoneNumber(e.target.value.replace(/\D/g, ""))
+                }
+              />
             </div>
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
