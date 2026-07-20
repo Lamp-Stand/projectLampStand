@@ -67,7 +67,7 @@ const ProfilePage = () => {
     setIsSigningOut(true);
     try {
       await signOut();
-      router.push("/");
+      router.push("/auth");
     } catch (err) {
       console.error("Failed to sign out:", err);
       setIsSigningOut(false);

@@ -83,11 +83,11 @@ const OnboardingPage = () => {
 
     if (me === undefined) return; // still loading
     if (me === null) {
-      router.replace("/"); // not authenticated
+      router.replace("/auth"); // not authenticated
       return;
     }
     if (me.hasCompletedOnboarding) {
-      router.replace("/dashboard");
+      router.replace("/");
       return;
     }
     // Pre-fill profile fields if they were already saved
@@ -149,11 +149,11 @@ const OnboardingPage = () => {
     try {
       if (process.env.NODE_ENV === "development" && me === null) {
         // Dev mode mock bypass
-        router.push("/dashboard");
+        router.push("/");
         return;
       }
       await completeOnboarding({ spiritualSeason: selectedSeason });
-      router.push("/dashboard");
+      router.push("/");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {

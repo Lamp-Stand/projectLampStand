@@ -10,7 +10,7 @@ const Paths = () => {
       {/* Header */}
       <header className="flex items-center px-6 pt-12 pb-4">
         <Link
-          href="/dashboard"
+          href="/"
           className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
         >
           <ArrowLeft className="w-8 h-8 stroke-[2.5]" />

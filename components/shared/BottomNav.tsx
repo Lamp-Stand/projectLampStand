@@ -7,7 +7,7 @@ interface BottomNavProps {
 
 export default function BottomNav({ activeTab }: BottomNavProps) {
   const navItems = [
-    { id: "home", label: "Home", href: "/dashboard", icon: "/home-icon.svg" },
+    { id: "home", label: "Home", href: "/", icon: "/home-icon.svg" },
     { id: "paths", label: "Paths", href: "/paths", icon: "/path.svg" },
     { id: "journey", label: "My Journey", href: "/my-journey", icon: "/journey.svg" },
     { id: "profile", label: "Profile", href: "/profile", icon: "/profile-icon.svg" },
