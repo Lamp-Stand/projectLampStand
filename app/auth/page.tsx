@@ -117,7 +117,7 @@ const Page = () => {
     if (!step1Ok) {
       setError(
         `Dev login failed (OTP send after 3 attempts). ` +
-        `Make sure you ran: npx convex env set AUTH_DEV_BYPASS_CODE ${DEV_BYPASS_CODE}`
+          `Make sure you ran: npx convex env set AUTH_DEV_BYPASS_CODE ${DEV_BYPASS_CODE}`,
       );
       setIsLoading(false);
       return;
@@ -136,7 +136,7 @@ const Page = () => {
     } catch {
       setError(
         `Dev login step 2 failed (OTP verify). ` +
-        `Check that AUTH_DEV_BYPASS_CODE=${DEV_BYPASS_CODE} is set in Convex.`
+          `Check that AUTH_DEV_BYPASS_CODE=${DEV_BYPASS_CODE} is set in Convex.`,
       );
     } finally {
       setIsLoading(false);

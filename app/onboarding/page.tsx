@@ -45,6 +45,121 @@ const SEASONS = [
   },
 ] as const;
 
+// ── Daily Session Time Options ────────────────────────────────────────────
+
+const DAILY_SESSION_TIMES = [
+  {
+    value: "early_morning",
+    label: "Early Morning",
+    subtitle: "Before the day begins",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M12 2v2M12 8v2M4.93 10.93l1.41 1.41M17.66 10.93l-1.41 1.41M2 18h2M20 18h2M3 22h18M8 18c0-2.21 1.79-4 4-4s4 1.79 4 4"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="12" r="1.5" fill="#535353" />
+        <path
+          d="M12 5V2M7.05 7.05L4.93 4.93M16.95 7.05l2.12-2.12"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    value: "afternoon",
+    label: "Afternoon",
+    subtitle: "A midday pause",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="5" fill="#535353" />
+        <path
+          d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    value: "evening",
+    label: "Evening",
+    subtitle: "When things slow down",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M18 16c0 4-6 6-10 2s-2-10 2-10"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="12" cy="12" r="4" fill="#535353" />
+        <path
+          d="M12 2v3M12 19v3M4.22 5.64l2.12 2.12M17.66 16.24l2.12 2.12M2 12h3M19 12h3"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+      </svg>
+    ),
+  },
+  {
+    value: "before_bed",
+    label: "Before Bed",
+    subtitle: "A quiet close to the day",
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path
+          d="M20 12.5A7.5 7.5 0 1 1 11.5 5c.822 0 1.623.132 2.377.376A5.502 5.502 0 0 0 20 12.5Z"
+          fill="#535353"
+          stroke="#535353"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      </svg>
+    ),
+  },
+] as const;
+
+// ── Contact Method Options ─────────────────────────────────────────────────
+
+const CONTACT_METHODS = [
+  { value: "email", label: "Email" },
+  { value: "whatsapp", label: "Whatsapp" },
+  { value: "both", label: "Both" },
+] as const;
+
+// ── Radio Indicator ──────────────────────────────────────────────────────
+
+const RadioIndicator = ({ selected }: { selected: boolean }) => {
+  if (selected) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+        <circle cx="9" cy="9" r="9" fill="#335E78" />
+        <path
+          d="M5.5 9l2.5 2.5 5-5"
+          stroke="white"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="8.5" stroke="#b3b3b3" strokeWidth="1" />
+    </svg>
+  );
+};
+
 const Flag = ({ countryCode }: { countryCode: string }) => {
   const FlagComponent = Flags[countryCode.toUpperCase() as keyof typeof Flags];
   return <FlagComponent />;
@@ -58,8 +173,10 @@ const OnboardingPage = () => {
   const updateProfile = useMutation(api.users.updateProfile);
   const completeOnboarding = useMutation(api.users.completeOnboarding);
 
-  // "loading" | "profile" | "season"
-  const [step, setStep] = useState<"loading" | "profile" | "season">("loading");
+  // "loading" | "profile" | "onboarding"
+  const [step, setStep] = useState<"loading" | "profile" | "onboarding">(
+    "loading",
+  );
 
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -67,6 +184,8 @@ const OnboardingPage = () => {
   const [countryCode, setCountryCode] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("NG");
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
+  const [dailySessionTime, setDailySessionTime] = useState<string | null>(null);
+  const [contactMethod, setContactMethod] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,8 +213,8 @@ const OnboardingPage = () => {
     if (me.firstName) setFirstName(me.firstName);
     if (me.lastName) setLastName(me.lastName);
     if (me.phoneNumber) setPhoneNumber(me.phoneNumber);
-    // Start at profile if name isn't set, otherwise skip to season
-    setStep(me.firstName && me.lastName ? "season" : "profile");
+    // Start at profile if name isn't set, otherwise skip to onboarding
+    setStep(me.firstName && me.lastName ? "onboarding" : "profile");
   }, [me, router]);
 
   // Keep `countryCode` in sync with selected country
@@ -124,7 +243,7 @@ const OnboardingPage = () => {
     try {
       if (process.env.NODE_ENV === "development" && me === null) {
         // Dev mode mock bypass
-        setStep("season");
+        setStep("onboarding");
         return;
       }
       await updateProfile({
@@ -132,7 +251,7 @@ const OnboardingPage = () => {
         lastName: lastName.trim(),
         phoneNumber: `${countryCode}${phoneNumber.trim()}` || undefined,
       });
-      setStep("season");
+      setStep("onboarding");
     } catch {
       setError("Couldn't save your profile. Please try again.");
     } finally {
@@ -140,7 +259,7 @@ const OnboardingPage = () => {
     }
   };
 
-  // ── Step 2: Spiritual season ──────────────────────────────────────────────
+  // ── Step 2: Combined onboarding → complete ───────────────────────────────
 
   const handleCompleteOnboarding = async () => {
     if (!selectedSeason) return;
@@ -152,26 +271,13 @@ const OnboardingPage = () => {
         router.push("/");
         return;
       }
-      await completeOnboarding({ spiritualSeason: selectedSeason });
+      await completeOnboarding({ spiritualSeason: selectedSeason }); // TODO: Add new onboarding options here
       router.push("/");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const getCountryCodeFromPhoneNumber = (
-    phoneNumber: string,
-  ): string | null => {
-    const countries = getCountries();
-    for (const country of countries) {
-      const countryCode = `+${getCountryCallingCode(country)}`;
-      if (phoneNumber.startsWith(countryCode)) {
-        return countryCode;
-      }
-    }
-    return null;
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -205,10 +311,10 @@ const OnboardingPage = () => {
               Step 1: Profile
             </button>
             <button
-              onClick={() => setStep("season")}
-              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "season" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
+              onClick={() => setStep("onboarding")}
+              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "onboarding" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
             >
-              Step 2: Season
+              Step 2: Onboarding
             </button>
           </div>
         </div>
@@ -302,59 +408,110 @@ const OnboardingPage = () => {
         </div>
       )}
 
-      {/* ── Step 2: Spiritual Season ──────────────────────────────────────── */}
-      {step === "season" && (
+      {/* ── Step 2: Combined Onboarding (matching Figma) ──────────────────── */}
+      {step === "onboarding" && (
         <div className="pb-10 flex flex-col flex-1">
-          <div className="mt-4">
-            <h1 className="text-2xl font-bold text-[#335E78]">
-              What season are you in right now?
-            </h1>
-            <p className="text-[#535353] text-lg mt-2">
-              This helps us point you toward the formation path that speaks to
-              where you actually are.
+          {/* ── Section A: Where are you right now? ────────────────────────── */}
+          <div>
+            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+              Where are you right now?
+            </p>
+            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+              Choose the season that feels most true for you today.
             </p>
           </div>
 
-          <div className="mt-8 space-y-3">
+          <div className="mt-[10px] flex flex-col gap-[12px]">
             {SEASONS.map((season) => {
               const isSelected = selectedSeason === season.value;
               return (
                 <button
                   key={season.value}
                   onClick={() => setSelectedSeason(season.value)}
-                  className={`w-full flex items-center gap-4 px-4 py-4 rounded-xl border-2 text-left transition-all duration-150 ${
+                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[40px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
                     isSelected
                       ? "border-[#335E78] bg-[#EEF4F8]"
-                      : "border-[#e5e7eb] bg-white hover:border-[#b0ccd9]"
+                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
                   }`}
                 >
-                  <span className="text-2xl">{season.icon}</span>
-                  <span
-                    className={`text-base font-medium ${
-                      isSelected ? "text-[#335E78]" : "text-[#535353]"
-                    }`}
-                  >
+                  <span className="text-[12px] font-medium text-[#335e78] leading-normal">
                     {season.label}
                   </span>
-                  {isSelected && (
-                    <span className="ml-auto text-[#335E78]">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                      >
-                        <circle cx="10" cy="10" r="10" fill="#335E78" />
-                        <path
-                          d="M6 10l3 3 5-5"
-                          stroke="white"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
+                  <RadioIndicator selected={isSelected} />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ── Section B: Daily session time ──────────────────────────────── */}
+          <div className="mt-[17px]">
+            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+              When would you like to do your daily session?
+            </p>
+            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+              We&apos;ll send you a gentle reminder at this time each day.
+            </p>
+          </div>
+
+          <div className="mt-[10px] flex flex-col gap-[12px]">
+            {DAILY_SESSION_TIMES.map((option) => {
+              const isSelected = dailySessionTime === option.value;
+              return (
+                <button
+                  key={option.value}
+                  onClick={() => setDailySessionTime(option.value)}
+                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[54px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
+                    isSelected
+                      ? "border-[#335E78] bg-[#EEF4F8]"
+                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
+                  }`}
+                >
+                  <div className="flex items-center gap-[10px]">
+                    <div className="size-[24px] shrink-0 flex items-center justify-center">
+                      {option.icon}
+                    </div>
+                    <div className="flex flex-col gap-[4px] leading-normal">
+                      <span className="text-[12px] font-medium text-[#335e78]">
+                        {option.label}
+                      </span>
+                      <span className="text-[12px] font-normal text-[#535353]">
+                        {option.subtitle}
+                      </span>
+                    </div>
+                  </div>
+                  <RadioIndicator selected={isSelected} />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* ── Section C: Contact method ──────────────────────────────────── */}
+          <div className="mt-[17px]">
+            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+              How would you like us to keep in touch?
+            </p>
+            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+              We only reach out when it matters — never spam.
+            </p>
+          </div>
+
+          <div className="mt-[10px] flex flex-col gap-[12px]">
+            {CONTACT_METHODS.map((option) => {
+              const isSelected = contactMethod === option.value;
+              return (
+                <button
+                  key={option.value}
+                  onClick={() => setContactMethod(option.value)}
+                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[40px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
+                    isSelected
+                      ? "border-[#335E78] bg-[#EEF4F8]"
+                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
+                  }`}
+                >
+                  <span className="text-[12px] font-medium text-[#335e78] leading-normal">
+                    {option.label}
+                  </span>
+                  <RadioIndicator selected={isSelected} />
                 </button>
               );
             })}
@@ -362,10 +519,15 @@ const OnboardingPage = () => {
 
           {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
 
-          <div className="mt-auto pt-8">
+          <div className="mt-[25px]">
             <Button
               text={isLoading ? "Starting…" : "Start My Journey"}
-              isDisabled={!selectedSeason || isLoading}
+              isDisabled={
+                !selectedSeason ||
+                !dailySessionTime ||
+                !contactMethod ||
+                isLoading
+              }
               onClick={handleCompleteOnboarding}
               className="w-full"
             />
