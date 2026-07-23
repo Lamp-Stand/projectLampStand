@@ -12,4 +12,13 @@ crons.interval(
   {}
 );
 
+// Check and send email/WhatsApp session reminders to active users.
+// Run this hourly.
+crons.interval(
+  "send hourly session reminders",
+  { hours: 1 },
+  internal.reminders.checkAndSendReminders,
+  {}
+);
+
 export default crons;

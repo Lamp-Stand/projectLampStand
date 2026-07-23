@@ -262,7 +262,7 @@ const OnboardingPage = () => {
   // ── Step 2: Combined onboarding → complete ───────────────────────────────
 
   const handleCompleteOnboarding = async () => {
-    if (!selectedSeason) return;
+    if (!selectedSeason || !dailySessionTime || !contactMethod) return;
     setError(null);
     setIsLoading(true);
     try {
@@ -271,7 +271,13 @@ const OnboardingPage = () => {
         router.push("/");
         return;
       }
-      await completeOnboarding({ spiritualSeason: selectedSeason }); // TODO: Add new onboarding options here
+      await completeOnboarding({
+        spiritualSeason: selectedSeason,
+        studyTimePreference: dailySessionTime,
+        contactPreference: contactMethod,
+        phoneNumber: phoneNumber ? `${countryCode}${phoneNumber.trim()}` : undefined,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+      });
       router.push("/");
     } catch {
       setError("Something went wrong. Please try again.");
