@@ -110,17 +110,20 @@ export default function ContextSection({
           </svg>
         </button>
 
-        {/* Dots Centered */}
-        <div className="flex items-center gap-[10px]">
-          <button onClick={() => scrollToSection(0)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+        {/* Dots Centered — 5 dots, 2nd active */}
+        <div className="flex items-center gap-[6px]">
+          <button onClick={() => scrollToSection(0)} aria-label="Go to Today's Journey">
+            <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
           </button>
           <div className="w-[10px] h-[10px] rounded-full bg-[#335E78]" />
-          <button onClick={() => scrollToSection(2)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <button onClick={() => scrollToSection(2)} aria-label="Go to Insight">
+            <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
           </button>
-          <button onClick={() => scrollToSection(3)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <button onClick={() => scrollToSection(3)} aria-label="Go to Personal Application">
+            <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
+          </button>
+          <button onClick={() => scrollToSection(4)} aria-label="Go to Guided Prayer">
+            <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
           </button>
         </div>
 
