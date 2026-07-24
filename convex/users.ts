@@ -241,3 +241,46 @@ export const getUserDirectoryTable = query({
   },
 });
 
+/**
+ * One-off migration mutation to force all users to sign in again
+ * and re-complete onboarding preferences.
+ */
+export const resetAllUsersOnboardingAndSessions = mutation({
+  args: {},
+  handler: async (ctx) => {
+    // 1. Reset onboarding flag for all users
+    const users = await ctx.db.query("users").collect();
+    let userCount = 0;
+    for (const user of users) {
+      if (user.isAnonymous) continue;
+      await ctx.db.patch(user._id, {
+        hasCompletedOnboarding: false,
+      });
+      userCount++;
+    }
+
+    // 2. Invalidate all active user sessions
+    const sessions = await ctx.db.query("authSessions").collect();
+    let sessionCount = 0;
+    for (const session of sessions) {
+      await ctx.db.delete(session._id);
+      sessionCount++;
+    }
+
+    // 3. Clear all refresh tokens
+    const refreshTokens = await ctx.db.query("authRefreshTokens").collect();
+    let tokenCount = 0;
+    for (const token of refreshTokens) {
+      await ctx.db.delete(token._id);
+      tokenCount++;
+    }
+
+    console.log(`[Migration] Reset onboarding for ${userCount} users. Invalidated ${sessionCount} sessions and ${tokenCount} refresh tokens.`);
+    return {
+      usersReset: userCount,
+      sessionsInvalidated: sessionCount,
+      tokensCleared: tokenCount,
+    };
+  },
+});
+
