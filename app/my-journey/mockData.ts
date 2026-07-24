@@ -16,10 +16,13 @@ export interface SessionContent {
     title: string;
     paragraphs: string[];
   };
-  reflection: {
+  personalApplication: {
     title: string;
-    guidedPrayer: string;
-    reflectionQuestions?: string[];
+    questions: string[];
+  };
+  guidedPrayer: {
+    title: string;
+    prayerText: string;
   };
 }
 
@@ -89,9 +92,17 @@ const mockSessionContent: SessionContent = {
       "This passage reveals a God who meets His people not with frustration or pressure, but with compassion. Instead of demanding that they be stronger, smarter, or more in control, He invites them to rest—because He understands their fear. His command to “be still” is not a rebuke; it is comfort. It shows a God who sees our striving and gently calls us into His peace.",
     ],
   },
-  reflection: {
-    title: "How does today's session apply to you?",
-    guidedPrayer:
+  personalApplication: {
+    title: "Formation Questions",
+    questions: [
+      "What area of your life feels most uncertain right now?",
+      "How do you usually respond when you don't have control?",
+      "What would it look like to trust God in this situation?",
+    ],
+  },
+  guidedPrayer: {
+    title: "Talk to God",
+    prayerText:
       "Father, thank You for being my refuge when life feels loud and overwhelming. Teach me what it truly means to be still before You.",
   },
 };

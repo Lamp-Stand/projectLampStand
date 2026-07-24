@@ -86,7 +86,16 @@ export default function PathDetailPage() {
     }
   }, [pathId, overview, startPath]);
 
-  // Loading state
+  // Guard: livePath resolved to null — no live path exists in the database
+  if (livePath === null) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-slate-500 text-sm">Path not found.</p>
+      </div>
+    );
+  }
+
+  // Loading state — only when queries are genuinely loading (still undefined)
   if (livePath === undefined || overview === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -95,7 +104,7 @@ export default function PathDetailPage() {
     );
   }
 
-  if (!livePath || !overview) {
+  if (!overview) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-slate-500 text-sm">Path not found.</p>
