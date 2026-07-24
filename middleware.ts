@@ -4,10 +4,9 @@ import {
   nextjsMiddlewareRedirect,
 } from "@convex-dev/auth/nextjs/server";
 
-const isSignInPage = createRouteMatcher(["/"]);
+const isAuthPage = createRouteMatcher(["/auth"]);
 
 const isProtectedRoute = createRouteMatcher([
-  "/dashboard(.*)",
   "/onboarding(.*)",
   "/paths(.*)",
   "/my-journey(.*)",
@@ -16,12 +15,20 @@ const isProtectedRoute = createRouteMatcher([
 
 export default convexAuthNextjsMiddleware(
   async (request, { convexAuth }) => {
-    // TEMPORARY: skip redirects in both dev and prod to allow direct navigation/testing of pages.
+    // Authenticated users at /auth → go home
+    if (isAuthPage(request) && (await convexAuth.isAuthenticated())) {
+      return nextjsMiddlewareRedirect(request, "/");
+    }
+    // Unauthenticated users at protected routes → go to /auth
+    if (isProtectedRoute(request) && !(await convexAuth.isAuthenticated())) {
+      return nextjsMiddlewareRedirect(request, "/auth");
+    }
+
     return;
   },
   {
-    // Keep sessions alive for 30 days
-    cookieConfig: { maxAge: 60 * 60 * 24 * 30 },
+    // Keep sessions alive for 365 days
+    cookieConfig: { maxAge: 60 * 60 * 24 * 365 },
     verbose: true,
   },
 );

@@ -28,7 +28,14 @@ export default defineSchema({
     spiritualSeason: v.optional(v.string()),
     // 2-letter country code, e.g. "NG", "US"
     region: v.optional(v.string()),
-  }).index("email", ["email"]),
+
+    // Reminders & Preferences
+    studyTimePreference: v.optional(v.string()),
+    contactPreference: v.optional(v.string()),
+    timezone: v.optional(v.string()),
+    lastReengagementSentAt: v.optional(v.number()),
+  }).index("email", ["email"])
+    .index("by_studyTimePreference", ["studyTimePreference"]),
 
   // ── System 2: Formation Progression Engine ─────────────────────────────
 

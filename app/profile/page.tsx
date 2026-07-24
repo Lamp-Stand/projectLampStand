@@ -67,7 +67,7 @@ const ProfilePage = () => {
     setIsSigningOut(true);
     try {
       await signOut();
-      router.push("/");
+      router.push("/auth");
     } catch (err) {
       console.error("Failed to sign out:", err);
       setIsSigningOut(false);
@@ -154,7 +154,7 @@ const ProfilePage = () => {
               key={item.id}
               id={item.id}
               onClick={() => handleItemClick(item.href)}
-              className={`${isActive(item.href) ? "bg-gray-50" : ""} w-full flex items-center justify-between py-4 text-left group`}
+              className={`${isActive(item.href) ? "bg-gray-50" : ""} w-full flex items-center justify-between py-4 px-3 -mx-3 rounded-xl text-left group hover:bg-[#EEF4F8]/60 transition-colors duration-150`}
             >
               <div>
                 <p className="text-[19px] text-[#535353] pt-2">{item.label}</p>

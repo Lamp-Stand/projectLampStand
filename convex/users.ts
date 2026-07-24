@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 
 const VALID_SPIRITUAL_SEASONS = [
   "uncertain_future",
@@ -58,6 +59,10 @@ export const updateProfile = mutation({
 export const completeOnboarding = mutation({
   args: {
     spiritualSeason: v.string(),
+    studyTimePreference: v.optional(v.string()),
+    contactPreference: v.optional(v.string()),
+    phoneNumber: v.optional(v.string()),
+    timezone: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -72,15 +77,57 @@ export const completeOnboarding = mutation({
 
     // Idempotency: never overwrite an already-completed onboarding
     if (user.hasCompletedOnboarding === true) {
-      return { success: true, spiritualSeason: user.spiritualSeason };
+      return {
+        success: true,
+        spiritualSeason: user.spiritualSeason,
+        studyTimePreference: user.studyTimePreference,
+        contactPreference: user.contactPreference,
+      };
     }
 
     await ctx.db.patch(userId, {
       spiritualSeason: args.spiritualSeason,
+      studyTimePreference: args.studyTimePreference ?? "morning",
+      contactPreference: args.contactPreference ?? "email",
+      phoneNumber: args.phoneNumber,
+      timezone: args.timezone ?? "UTC",
       hasCompletedOnboarding: true,
     });
 
-    return { success: true, spiritualSeason: args.spiritualSeason };
+    // Schedule welcome email to run immediately in the background
+    await ctx.scheduler.runAfter(0, internal.reminders.sendWelcomeEmail, {
+      userId,
+    });
+
+    return {
+      success: true,
+      spiritualSeason: args.spiritualSeason,
+      studyTimePreference: args.studyTimePreference ?? "morning",
+      contactPreference: args.contactPreference ?? "email",
+    };
+  },
+});
+
+/**
+ * Updates user's reminder preferences from the profile page.
+ */
+export const updateNotificationPreferences = mutation({
+  args: {
+    studyTimePreference: v.string(),
+    contactPreference: v.string(),
+    phoneNumber: v.optional(v.string()),
+    timezone: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    await ctx.db.patch(userId, {
+      studyTimePreference: args.studyTimePreference,
+      contactPreference: args.contactPreference,
+      phoneNumber: args.phoneNumber,
+      timezone: args.timezone,
+    });
   },
 });
 
@@ -94,14 +141,146 @@ export const cleanupDevBypassCodes = mutation({
     const bypassCode = process.env.AUTH_DEV_BYPASS_CODE;
     if (!bypassCode) return;
 
+    // Hash the bypass code using SHA-256 to match the database representation
+    const encoder = new TextEncoder();
+    const data = encoder.encode(bypassCode);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    const hashedCode = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+
     const duplicates = await ctx.db
       .query("authVerificationCodes")
-      .withIndex("code", (q) => q.eq("code", bypassCode))
+      .withIndex("code", (q) => q.eq("code", hashedCode))
       .collect();
 
     for (const doc of duplicates) {
       await ctx.db.delete(doc._id);
     }
+  },
+});
+
+/**
+ * Returns all verified email addresses from the authAccounts table.
+ */
+export const getAllVerifiedEmails = query({
+  args: {},
+  handler: async (ctx) => {
+    const accounts = await ctx.db.query("authAccounts").collect();
+    return accounts
+      .map((acc) => acc.emailVerified)
+      .filter((email): email is string => !!email);
+  },
+});
+
+/**
+ * Returns user details (name, email, phone number, last completed session)
+ * in a structured list for tabular display.
+ */
+export const getUserDirectoryTable = query({
+  args: {},
+  handler: async (ctx) => {
+    const users = await ctx.db.query("users").collect();
+    const completions = await ctx.db.query("userSessionCompletions").collect();
+    const userPaths = await ctx.db.query("userPaths").collect();
+    const paths = await ctx.db.query("paths").collect();
+
+    const pathsMap = new Map(paths.map((p) => [p._id, p]));
+
+    const latestCompletionMap = new Map<string, typeof completions[number]>();
+    for (const comp of completions) {
+      const existing = latestCompletionMap.get(comp.userId);
+      if (!existing || comp.completedAt > existing.completedAt) {
+        latestCompletionMap.set(comp.userId, comp);
+      }
+    }
+
+    const latestUserPathMap = new Map<string, typeof userPaths[number]>();
+    for (const up of userPaths) {
+      const existing = latestUserPathMap.get(up.userId);
+      if (!existing || up.startedAt > existing.startedAt) {
+        latestUserPathMap.set(up.userId, up);
+      }
+    }
+
+    return users.map((user) => {
+      const name = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.name || "Anonymous";
+      const email = user.email || "No Email";
+      const phoneNumber = user.phoneNumber || "No Phone Number";
+      
+      const lastComp = latestCompletionMap.get(user._id);
+      const activePath = latestUserPathMap.get(user._id);
+      
+      let lastSessionStr = "None";
+      if (lastComp) {
+        const path = pathsMap.get(lastComp.pathId);
+        const pathTitle = path ? path.title : "Unknown Path";
+        const dateStr = new Date(lastComp.completedAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+        lastSessionStr = `${pathTitle} - Completed Day ${lastComp.dayNumber} (${dateStr})`;
+      } else if (activePath) {
+        const path = pathsMap.get(activePath.pathId);
+        const pathTitle = path ? path.title : "Unknown Path";
+        const dateStr = new Date(activePath.startedAt).toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+        lastSessionStr = `${pathTitle} - Started Day ${activePath.currentDay} (${dateStr})`;
+      }
+
+      return {
+        name,
+        email,
+        phoneNumber,
+        lastSession: lastSessionStr,
+      };
+    });
+  },
+});
+
+/**
+ * One-off migration mutation to force all users to sign in again
+ * and re-complete onboarding preferences.
+ */
+export const resetAllUsersOnboardingAndSessions = mutation({
+  args: {},
+  handler: async (ctx) => {
+    // 1. Reset onboarding flag for all users
+    const users = await ctx.db.query("users").collect();
+    let userCount = 0;
+    for (const user of users) {
+      if (user.isAnonymous) continue;
+      await ctx.db.patch(user._id, {
+        hasCompletedOnboarding: false,
+      });
+      userCount++;
+    }
+
+    // 2. Invalidate all active user sessions
+    const sessions = await ctx.db.query("authSessions").collect();
+    let sessionCount = 0;
+    for (const session of sessions) {
+      await ctx.db.delete(session._id);
+      sessionCount++;
+    }
+
+    // 3. Clear all refresh tokens
+    const refreshTokens = await ctx.db.query("authRefreshTokens").collect();
+    let tokenCount = 0;
+    for (const token of refreshTokens) {
+      await ctx.db.delete(token._id);
+      tokenCount++;
+    }
+
+    console.log(`[Migration] Reset onboarding for ${userCount} users. Invalidated ${sessionCount} sessions and ${tokenCount} refresh tokens.`);
+    return {
+      usersReset: userCount,
+      sessionsInvalidated: sessionCount,
+      tokensCleared: tokenCount,
+    };
   },
 });
 
