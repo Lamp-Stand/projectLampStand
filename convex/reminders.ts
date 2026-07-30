@@ -419,7 +419,7 @@ export const checkAndSendReminders = internalAction({
       let subject = "";
       let bodyContent = "";
       let ctaText = "Continue My Journey";
-      let ctaUrl = `${siteUrl}/my-journey`;
+      const ctaUrl = `${siteUrl}/my-journey`;
 
       const studyTimeLower = MAP_STUDY_TIME_BODY[item.studyTimePreference] || "morning";
 

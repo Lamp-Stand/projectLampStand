@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 // ─── Inline icons ──────────────────────────────────────────────────────────────
 
@@ -86,6 +86,10 @@ export default function PathDetailPage() {
     }
   }, [pathId, overview, startPath]);
 
+  // Stable mount-time timestamp used to align reading schedule dates.
+  // Captured once in a state initializer so the schedule doesn't drift on re-renders.
+  const [mountedAt] = useState(() => Date.now());
+
   // Guard: livePath resolved to null — no live path exists in the database
   if (livePath === null) {
     return (
@@ -127,7 +131,8 @@ export default function PathDetailPage() {
     : (overview.sessions.every((s) => s.status === "completed") 
         ? overview.sessions.length 
         : (lastCompletedSession ? lastCompletedSession.dayNumber + 1 : 1));
-  const baseTime = Date.now() - (Math.min(currentDay, overview.sessions.length) - 1) * 86400000;
+  const baseTime =
+    mountedAt - (Math.min(currentDay, overview.sessions.length) - 1) * 86400000;
 
   return (
     <div className="relative flex flex-col min-h-screen bg-background overflow-x-hidden">

@@ -222,7 +222,7 @@ export default function SupportPage() {
           Support the Mission
         </h1>
         <p className="text-[13.5px] text-[#5A7181] leading-relaxed">
-          Lampstand is free right now because we believe formation should be accessible to every believer. We're a small team building something we believe matters deeply. If this journey has been meaningful to you, consider supporting what we're building.
+          Lampstand is free right now because we believe formation should be accessible to every believer. We&apos;re a small team building something we believe matters deeply. If this journey has been meaningful to you, consider supporting what we&apos;re building.
         </p>
       </div>
 
