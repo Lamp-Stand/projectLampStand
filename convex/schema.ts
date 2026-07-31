@@ -90,7 +90,8 @@ export default defineSchema({
     startedAt: v.number(),
     completedAt: v.optional(v.number()),
   }).index("by_userId", ["userId"])
-    .index("by_userId_pathId", ["userId", "pathId"]),
+    .index("by_userId_pathId", ["userId", "pathId"])
+    .index("by_userId_startedAt", ["userId", "startedAt"]),
 
   // Immutable event log — written once when a session is completed
   userSessionCompletions: defineTable({
@@ -100,7 +101,8 @@ export default defineSchema({
     dayNumber: v.number(),
     completedAt: v.number(),
   }).index("by_userId", ["userId"])
-    .index("by_userId_sessionId", ["userId", "sessionId"]),
+    .index("by_userId_sessionId", ["userId", "sessionId"])
+    .index("by_userId_completedAt", ["userId", "completedAt"]),
 
   // ── System 3: Session Feedback ─────────────────────────────────────────
 

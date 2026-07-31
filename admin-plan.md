@@ -212,9 +212,11 @@ Implementation:
 
 ### 2.8 `getUserDirectory` query
 
-A copy of the existing `getUserDirectoryTable` logic in `convex/users.ts` (lines 179–242), but:
+A paginated replacement for the existing `getUserDirectoryTable` logic in `convex/users.ts` (lines 179–242), but:
 - Gated with `await requireAdmin(ctx)` at the top.
-- Returns the same shape: `{ name, email, phoneNumber, lastSession }` per user.
+- Accepts Convex's `paginationOptsValidator` and returns a cursor page.
+- Returns `{ userId, name, email, phoneNumber, lastSession }` per user.
+- Reads only the current user page and looks up each user's latest completion and journey through indexed queries.
 
 The existing public `users.getUserDirectoryTable` will be **removed** (it's currently unreferenced in any frontend file, confirmed via search) — it's an unauthenticated data leak. The `users.getAllVerifiedEmails` query is similarly exposed; it stays for now (likely used by the waitlist flow) but is flagged in the issues doc.
 
@@ -386,24 +388,27 @@ If any admin query throws `Forbidden` (e.g., session expired mid-view), the layo
 
 ---
 
-## Phase 7 — Frontend: Users page
+## Phase 7 — Frontend: Users page (paginated from v1)
 
 ### File: `app/admin/users/page.tsx` (new)
 
 User directory table.
 
 - `"use client"`.
-- `useQuery(api.admin.getUserDirectory)`.
-- Header: "Users" + a count badge.
-- **Search/filter:** a text input that filters client-side by name/email/phone (case-insensitive `includes`).
+- Use Convex's `usePaginatedQuery(api.admin.getUserDirectory, {}, { initialNumItems: 25 })`.
+- Header: "Users" + a count of currently loaded records.
+- **Search/filter:** filter currently loaded pages client-side by name/email/phone (case-insensitive `includes`). Label this as searching loaded users; global search is a future enhancement.
 - **Table columns:** Name | Email | Phone | Last Session
 - Desktop table styling: striped rows, sticky header, horizontal scroll on overflow.
 - Empty state: "No users match your search."
-- Sorting: v1 can be client-side sort on Name (asc/desc toggle). Full server-side pagination is a v2 concern.
+- Sorting: client-side sort on the currently loaded records by Name (asc/desc toggle).
+- Add a "Load more users" control while Convex reports `CanLoadMore`.
+- Show a loading state while the first page loads and while another page is loading.
+- Keep the current search/sort state while loading more pages.
 
 ### Note on scale
 
-For prototype volume, returning the full directory in one query is fine. When the user table grows past a few thousand rows, swap this to a paginated query using `paginationOptsValidator` (the Convex pagination pattern from the guidelines). The UI is structured so the swap is localized.
+Pagination is part of v1 rather than a later optimization. It keeps response size, read work, and exposed personal data bounded as the user base grows. Global search across unloaded users is intentionally deferred until the product needs a dedicated search index and query contract.
 
 ---
 
@@ -460,7 +465,7 @@ Because `role` is optional, existing production users are unaffected. The deploy
 | `promoteToAdmin` / `demoteAdmin` mutations | When team grows beyond a couple admins | `requireAdmin`-gated mutation taking `userId` arg |
 | Denormalized metric counters | When tables exceed ~1k rows | Add a `metrics` table updated in existing mutations; admin queries read counters instead of `.collect()` |
 | `completedAt` index on `userSessionCompletions` | When trend query gets slow | Schema index, swap to `withIndex` range query |
-| Paginated user directory | When user table exceeds a few thousand | `paginationOptsValidator` + cursor-based table |
+| Global user-directory search | When the team needs to find users across unloaded pages | Add a dedicated search index and search query |
 | Additional pages (Donations, Paths, Feedback) | When team wants drill-downs | New routes under `/admin/*`, reuse `ChartCard`/`MetricCard` |
 | Date range filter on charts | When team needs historical views | Add date-range args to trend/feedback queries |
 | Export to CSV | When team needs offline analysis | Client-side CSV generation from query results |
@@ -472,7 +477,7 @@ Because `role` is optional, existing production users are unaffected. The deploy
 
 | File | Action | Purpose |
 |---|---|---|
-| `convex/schema.ts` | Edit | Add `role` field + `by_role` index to users table |
+| `convex/schema.ts` | Edit | Add `role` field + `by_role` index to users table; add activity ordering indexes for paginated user lookups |
 | `convex/admin.ts` | **New** | All admin queries/mutations + `requireAdmin` helper |
 | `convex/users.ts` | Edit | Remove public `getUserDirectoryTable` (replaced by `admin.getUserDirectory`) |
 | `middleware.ts` | Edit | Add `/admin(.*)` to `isProtectedRoute` |

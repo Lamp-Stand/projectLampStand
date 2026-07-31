@@ -1,5 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, MutationCtx, query, QueryCtx } from "./_generated/server";
+import { paginationOptsValidator } from "convex/server";
 
 type AdminCtx = QueryCtx | MutationCtx;
 
@@ -272,37 +273,34 @@ export const getFeedbackSignals = query({
 });
 
 export const getUserDirectory = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { paginationOpts: paginationOptsValidator },
+  handler: async (ctx, args) => {
     await requireAdmin(ctx);
 
-    const users = await ctx.db.query("users").collect();
-    const completions = await ctx.db.query("userSessionCompletions").collect();
-    const userPaths = await ctx.db.query("userPaths").collect();
+    const users = await ctx.db
+      .query("users")
+      .order("desc")
+      .paginate(args.paginationOpts);
     const paths = await ctx.db.query("paths").collect();
     const pathsById = new Map(paths.map((path) => [path._id, path]));
 
-    const latestCompletionByUser = new Map<string, (typeof completions)[number]>();
-    for (const completion of completions) {
-      const existing = latestCompletionByUser.get(completion.userId);
-      if (!existing || completion.completedAt > existing.completedAt) {
-        latestCompletionByUser.set(completion.userId, completion);
-      }
-    }
+    const page = [];
+    for (const user of users.page) {
+      if (user.isAnonymous === true) continue;
 
-    const latestPathByUser = new Map<string, (typeof userPaths)[number]>();
-    for (const userPath of userPaths) {
-      const existing = latestPathByUser.get(userPath.userId);
-      if (!existing || userPath.startedAt > existing.startedAt) {
-        latestPathByUser.set(userPath.userId, userPath);
-      }
-    }
+      const [latestCompletion, latestPath] = await Promise.all([
+        ctx.db
+          .query("userSessionCompletions")
+          .withIndex("by_userId_completedAt", (q) => q.eq("userId", user._id))
+          .order("desc")
+          .first(),
+        ctx.db
+          .query("userPaths")
+          .withIndex("by_userId_startedAt", (q) => q.eq("userId", user._id))
+          .order("desc")
+          .first(),
+      ]);
 
-    return users
-      .filter((user) => user.isAnonymous !== true)
-      .map((user) => {
-        const latestCompletion = latestCompletionByUser.get(user._id);
-        const latestPath = latestPathByUser.get(user._id);
         let lastSession = "None";
 
         if (latestCompletion) {
@@ -323,7 +321,7 @@ export const getUserDirectory = query({
           lastSession = `${pathTitle} - Started Day ${latestPath.currentDay} (${date})`;
         }
 
-        return {
+        page.push({
           userId: user._id,
           name:
             [user.firstName, user.lastName].filter(Boolean).join(" ") ||
@@ -332,7 +330,12 @@ export const getUserDirectory = query({
           email: user.email || "No Email",
           phoneNumber: user.phoneNumber || "No Phone Number",
           lastSession,
-        };
-      });
+        });
+    }
+
+    return {
+      ...users,
+      page,
+    };
   },
 });
