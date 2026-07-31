@@ -3,9 +3,9 @@
 import {
   ArrowLeft,
   LayoutDashboard,
-  ShieldCheck,
   Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -18,17 +18,16 @@ export default function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-20 shrink-0 flex-col border-r border-[#E5E9EC] bg-white px-3 py-5 lg:w-60 lg:px-4">
-      <div className="flex items-center gap-3 border-b border-[#EEF1F3] px-2 pb-6">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#335E78] text-white shadow-sm">
-          <ShieldCheck size={20} strokeWidth={1.8} aria-hidden="true" />
-        </div>
-        <div className="hidden min-w-0 lg:block">
-          <p className="truncate text-sm font-semibold tracking-[0.16em] text-[#335E78]">
-            LAMPSTAND
-          </p>
-          <p className="mt-1 text-xs text-[#828282]">Admin workspace</p>
-        </div>
+    <aside className="sticky top-0 flex h-screen w-20 shrink-0 flex-col overflow-y-auto border-r border-[#E5E9EC] bg-white px-3 py-5 lg:w-60 lg:px-4">
+      <div className="border-b border-[#EEF1F3] px-2 pb-6">
+        <Image
+          src="/logo.svg"
+          alt="Lampstand"
+          width={48}
+          height={48}
+          className="h-10 w-10"
+        />
+        <p className="mt-2 text-xs text-[#828282]">Admin workspace</p>
       </div>
 
       <nav aria-label="Admin navigation" className="mt-8 space-y-2">
