@@ -102,7 +102,8 @@ export default defineSchema({
     completedAt: v.number(),
   }).index("by_userId", ["userId"])
     .index("by_userId_sessionId", ["userId", "sessionId"])
-    .index("by_userId_completedAt", ["userId", "completedAt"]),
+    .index("by_userId_completedAt", ["userId", "completedAt"])
+    .index("by_completedAt", ["completedAt"]),
 
   // ── System 3: Session Feedback ─────────────────────────────────────────
 

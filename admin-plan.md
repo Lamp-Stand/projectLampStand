@@ -145,12 +145,11 @@ Returns an array of `{ date: "YYYY-MM-DD", count }` for the **last 30 days** (UT
 ```
 
 Implementation:
-- Collect all `userSessionCompletions` (prototype volume).
-- Filter to `completedAt >= now - 30 days` in JS.
+- Uses the `by_completedAt` index to read only completions from the last 30 days.
 - Bucket by UTC day, output sorted by date.
 - Always returns 30 entries (zeroes for days with no completions) so the chart is continuous.
 
-> **Scaling note:** When this table grows, add an index on `completedAt` and use `withIndex` range queries. For v1, collect-and-filter is acceptable.
+This keeps the trend query bounded by its time window rather than the lifetime size of the completion table.
 
 ### 2.6 `getSpiritualSeasonDistribution` query
 
@@ -218,7 +217,7 @@ A paginated replacement for the existing `getUserDirectoryTable` logic in `conve
 - Returns `{ userId, name, email, phoneNumber, lastSession }` per user.
 - Reads only the current user page and looks up each user's latest completion and journey through indexed queries.
 
-The existing public `users.getUserDirectoryTable` will be **removed** (it's currently unreferenced in any frontend file, confirmed via search) — it's an unauthenticated data leak. The `users.getAllVerifiedEmails` query is similarly exposed; it stays for now (likely used by the waitlist flow) but is flagged in the issues doc.
+The existing public `users.getUserDirectoryTable` was removed because it was an unauthenticated data leak. The unused public `users.getAllVerifiedEmails` query was also removed because it exposed all verified email addresses without authorization.
 
 > Decision: keep `getUserDirectory` in `admin.ts` rather than `users.ts` so all admin functions live in one enforceable module.
 
@@ -425,7 +424,8 @@ After implementation:
    - Sign in as a second non-admin user → visit `/admin` → redirected to `/`.
    - Confirm all metric cards and charts populate with seed/local data.
    - Confirm the Users table renders and search works.
-4. **Security spot-check:** attempt to call `api.admin.getOverviewMetrics` from an unauthenticated Convex client → should throw `Forbidden`.
+4. **Security spot-check:** attempt to call `api.admin.getOverviewMetrics` from an unauthenticated Convex client → should throw `Not authenticated`; an authenticated non-admin must receive `Forbidden`.
+5. **Automated Convex tests:** run `pnpm test` and verify admin authorization, first-admin locking, and paginated directory access.
 
 ---
 
@@ -442,7 +442,7 @@ Because `role` is optional, existing production users are unaffected. The deploy
 
 1. Open the live app URL (`https://<production-domain>`) in a browser.
 2. Sign in via OTP with your real email (Resend sends the code).
-3. Open the Convex production dashboard → Functions → run `admin.bootstrapFirstAdmin` with `{}` args.
+3. Run `admin.bootstrapFirstAdmin` against the production deployment using the authenticated function runner or a controlled Convex CLI identity for the signed-in user's database ID.
 4. Your user now has `role: "admin"`.
 5. Navigate to `https://<production-domain>/admin` → dashboard loads.
 6. Bookmark it. Share the bookmark with teammates who need access.
@@ -463,8 +463,7 @@ Because `role` is optional, existing production users are unaffected. The deploy
 | Enhancement | When | Approach |
 |---|---|---|
 | `promoteToAdmin` / `demoteAdmin` mutations | When team grows beyond a couple admins | `requireAdmin`-gated mutation taking `userId` arg |
-| Denormalized metric counters | When tables exceed ~1k rows | Add a `metrics` table updated in existing mutations; admin queries read counters instead of `.collect()` |
-| `completedAt` index on `userSessionCompletions` | When trend query gets slow | Schema index, swap to `withIndex` range query |
+| Denormalized metric counters | Before high-volume production use | Add a `metrics` table updated in every relevant write path; admin queries read counters instead of lifetime `.collect()` scans |
 | Global user-directory search | When the team needs to find users across unloaded pages | Add a dedicated search index and search query |
 | Additional pages (Donations, Paths, Feedback) | When team wants drill-downs | New routes under `/admin/*`, reuse `ChartCard`/`MetricCard` |
 | Date range filter on charts | When team needs historical views | Add date-range args to trend/feedback queries |
@@ -487,7 +486,9 @@ Because `role` is optional, existing production users are unaffected. The deploy
 | `components/admin/AdminSidebar.tsx` | **New** | Sidebar nav component |
 | `components/admin/MetricCard.tsx` | **New** | Reusable stat tile |
 | `components/admin/ChartCard.tsx` | **New** | Chart wrapper card |
-| `package.json` | Edit | Add `recharts` dependency |
+| `package.json` | Edit | Add `recharts`, Convex test dependencies, and `pnpm test` script |
+| `vitest.config.mts` | **New** | Edge-runtime configuration for Convex tests |
+| `convex/admin.test.ts` | **New** | Admin authorization, bootstrap, and pagination tests |
 
 ---
 

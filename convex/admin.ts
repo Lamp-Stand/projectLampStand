@@ -178,7 +178,10 @@ export const getSessionCompletionsTrend = query({
       now.getUTCMonth(),
       now.getUTCDate() - 29,
     );
-    const completions = await ctx.db.query("userSessionCompletions").collect();
+    const completions = await ctx.db
+      .query("userSessionCompletions")
+      .withIndex("by_completedAt", (q) => q.gte("completedAt", start))
+      .collect();
     const counts = new Map<string, number>();
 
     for (const completion of completions) {

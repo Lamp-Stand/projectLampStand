@@ -160,19 +160,6 @@ export const cleanupDevBypassCodes = mutation({
 });
 
 /**
- * Returns all verified email addresses from the authAccounts table.
- */
-export const getAllVerifiedEmails = query({
-  args: {},
-  handler: async (ctx) => {
-    const accounts = await ctx.db.query("authAccounts").collect();
-    return accounts
-      .map((acc) => acc.emailVerified)
-      .filter((email): email is string => !!email);
-  },
-});
-
-/**
  * One-off migration mutation to force all users to sign in again
  * and re-complete onboarding preferences.
  */
