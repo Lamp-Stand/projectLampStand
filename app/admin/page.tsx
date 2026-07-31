@@ -264,7 +264,7 @@ export default function AdminOverviewPage() {
                 <BarChart
                   data={pathStats}
                   layout="vertical"
-                  margin={{ left: 8, right: 12 }}
+                  margin={{ left: 16, right: 16, top: 8, bottom: 8 }}
                 >
                   <CartesianGrid stroke="#EEF1F3" horizontal={false} />
                   <XAxis
@@ -277,8 +277,15 @@ export default function AdminOverviewPage() {
                   <YAxis
                     type="category"
                     dataKey="title"
-                    width={100}
-                    tick={{ fill: "#6C7780", fontSize: 11 }}
+                    width={160}
+                    interval={0}
+                    tick={{
+                      fill: "#6C7780",
+                      fontSize: 11,
+                    }}
+                    tickFormatter={(value: string) =>
+                      value.length > 22 ? `${value.slice(0, 22)}…` : value
+                    }
                     tickLine={false}
                     axisLine={false}
                   />
