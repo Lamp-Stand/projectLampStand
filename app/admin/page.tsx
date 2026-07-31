@@ -54,6 +54,9 @@ const feedbackLabels: Record<string, string> = {
   landed_deeply: "Landed deeply",
 };
 
+const truncatePathTitle = (title: string) =>
+  title.length > 24 ? `${title.slice(0, 24)}…` : title;
+
 const formatCurrency = (minor: number, currency: "USD" | "NGN") =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
@@ -88,6 +91,14 @@ export default function AdminOverviewPage() {
         count,
       }))
     : [];
+
+  const pathChartData = [...(pathStats ?? [])]
+    .sort((a, b) => b.enrolledCount - a.enrolledCount)
+    .slice(0, 8)
+    .map((path) => ({
+      ...path,
+      chartTitle: truncatePathTitle(path.title),
+    }));
 
   const donationSummary = overview
     ? `${formatCurrency(overview.donations.totalUSDMinor, "USD")} USD · ${formatCurrency(overview.donations.totalNGNMinor, "NGN")} NGN`
@@ -252,17 +263,25 @@ export default function AdminOverviewPage() {
 
         <ChartCard
           title="Path popularity"
-          description="Enrollment volume for each formation path."
+          description={
+            pathStats
+              ? `Top ${Math.min(pathStats.length, 8)} paths by enrollment volume.`
+              : "Enrollment volume for each formation path."
+          }
         >
-          <div className="h-[280px]">
+          <div
+            style={{
+              height: `${Math.max(280, pathChartData.length * 42)}px`,
+            }}
+          >
             {isLoading ? (
               <ChartLoading />
-            ) : pathStats.length === 0 ? (
+            ) : pathChartData.length === 0 ? (
               <ChartEmpty />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
-                  data={pathStats}
+                  data={pathChartData}
                   layout="vertical"
                   margin={{ left: 16, right: 16, top: 8, bottom: 8 }}
                 >
@@ -276,21 +295,24 @@ export default function AdminOverviewPage() {
                   />
                   <YAxis
                     type="category"
-                    dataKey="title"
-                    width={160}
+                    dataKey="chartTitle"
+                    width={180}
                     interval={0}
+                    tickMargin={8}
                     tick={{
                       fill: "#6C7780",
                       fontSize: 11,
                     }}
-                    tickFormatter={(value: string) =>
-                      value.length > 22 ? `${value.slice(0, 22)}…` : value
-                    }
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip />
-                  <Bar dataKey="enrolledCount" fill="#6B8E7B" radius={[0, 5, 5, 0]} />
+                  <Bar
+                    dataKey="enrolledCount"
+                    fill="#6B8E7B"
+                    barSize={20}
+                    radius={[0, 5, 5, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             )}
