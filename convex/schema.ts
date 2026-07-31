@@ -15,6 +15,7 @@ export default defineSchema({
     image: v.optional(v.string()),
     name: v.optional(v.string()),
     isAnonymous: v.optional(v.boolean()),
+    role: v.optional(v.union(v.literal("user"), v.literal("admin"))),
 
     // Profile — collected on /onboarding step 1
     firstName: v.optional(v.string()),
@@ -35,7 +36,8 @@ export default defineSchema({
     timezone: v.optional(v.string()),
     lastReengagementSentAt: v.optional(v.number()),
   }).index("email", ["email"])
-    .index("by_studyTimePreference", ["studyTimePreference"]),
+    .index("by_studyTimePreference", ["studyTimePreference"])
+    .index("by_role", ["role"]),
 
   // ── System 2: Formation Progression Engine ─────────────────────────────
 
