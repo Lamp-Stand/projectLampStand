@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import BottomNav from '@/components/shared/BottomNav';
 import { useQuery, useAction } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "@/convex/_generated/api";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter, usePathname } from "next/navigation";
 import { LogOut, Mail, Phone, Compass, Globe, ChevronRight, AlertTriangle, ArrowLeft } from 'lucide-react';

@@ -7,7 +7,7 @@ import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "@/convex/_generated/api";
 import Loader from "@/components/ui/loader";
 
 // Must match AUTH_DEV_BYPASS_CODE set in your Convex env.
