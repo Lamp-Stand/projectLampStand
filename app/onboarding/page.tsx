@@ -6,8 +6,8 @@ import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
-import { api } from "../../convex/_generated/api";
-import { getCountries, getCountryCallingCode } from "libphonenumber-js";
+import { api } from "@/convex/_generated/api";
+import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js";
 import * as Flags from "country-flag-icons/react/3x2";
 
 // ── Spiritual Season Options ────────────────────────────────────────────────
@@ -221,15 +221,15 @@ const OnboardingPage = () => {
   useEffect(() => {
     try {
       if (selectedCountry) {
-        setCountryCode(`+${getCountryCallingCode(selectedCountry as any)}`);
+        const prefix = `+${getCountryCallingCode(selectedCountry as CountryCode)}`;
+        setCountryCode(prefix);
         // If the phone number already contains the full international prefix,
         // strip it so the input stays as the local number portion.
-        const prefix = `+${getCountryCallingCode(selectedCountry as any)}`;
-        if (phoneNumber.startsWith(prefix)) {
-          setPhoneNumber(phoneNumber.slice(prefix.length));
-        }
+        setPhoneNumber((prev) =>
+          prev.startsWith(prefix) ? prev.slice(prefix.length) : prev
+        );
       }
-    } catch (e) {
+    } catch {
       // fallback: do nothing
     }
   }, [selectedCountry]);
@@ -290,8 +290,8 @@ const OnboardingPage = () => {
 
   const countries = getCountries();
   const regionNames =
-    typeof Intl !== "undefined" && (Intl as any).DisplayNames
-      ? new (Intl as any).DisplayNames(["en"], { type: "region" })
+    typeof Intl !== "undefined" && "DisplayNames" in Intl
+      ? new Intl.DisplayNames(["en"], { type: "region" })
       : null;
 
   if (step === "loading") {
@@ -383,7 +383,7 @@ const OnboardingPage = () => {
                 >
                   {countries.map((c) => (
                     <option key={c} value={c}>
-                      {regionNames?.of(c)} (+{getCountryCallingCode(c as any)})
+                      {regionNames?.of(c)} (+{getCountryCallingCode(c as CountryCode)})
                     </option>
                   ))}
                 </select>
