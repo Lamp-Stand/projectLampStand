@@ -504,3 +504,4 @@ Because `role` is optional, existing production users are unaffected. The deploy
 8. **Users** (`app/admin/users/page.tsx`)
 9. **Verify** — lint → build → local runtime check
 10. **Bootstrap** — run `bootstrapFirstAdmin` locally, confirm dashboard
+   
