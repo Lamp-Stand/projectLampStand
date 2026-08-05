@@ -342,3 +342,53 @@ export const getUserDirectory = query({
     };
   },
 });
+
+export const getAllUsersForExport = query({
+  args: {},
+  handler: async (ctx) => {
+    await requireAdmin(ctx);
+
+    const users = await ctx.db.query("users").order("desc").collect();
+    const paths = await ctx.db.query("paths").collect();
+    const pathsById = new Map(paths.map((path) => [path._id, path]));
+
+    const rows = [];
+    for (const user of users) {
+      if (user.isAnonymous === true) continue;
+
+      const [latestCompletion, latestPath] = await Promise.all([
+        ctx.db
+          .query("userSessionCompletions")
+          .withIndex("by_userId_completedAt", (q) => q.eq("userId", user._id))
+          .order("desc")
+          .first(),
+        ctx.db
+          .query("userPaths")
+          .withIndex("by_userId_startedAt", (q) => q.eq("userId", user._id))
+          .order("desc")
+          .first(),
+      ]);
+
+      let lastSession = "None";
+
+      if (latestCompletion) {
+        const pathTitle = pathsById.get(latestCompletion.pathId)?.title ?? "Unknown Path";
+        const date = new Date(latestCompletion.completedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        lastSession = `${pathTitle} - Completed Day ${latestCompletion.dayNumber} (${date})`;
+      } else if (latestPath) {
+        const pathTitle = pathsById.get(latestPath.pathId)?.title ?? "Unknown Path";
+        const date = new Date(latestPath.startedAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+        lastSession = `${pathTitle} - Started Day ${latestPath.currentDay} (${date})`;
+      }
+
+      rows.push({
+        name: [user.firstName, user.lastName].filter(Boolean).join(" ") || user.name || "Anonymous",
+        email: user.email || "No Email",
+        phoneNumber: user.phoneNumber || "No Phone Number",
+        lastSession,
+      });
+    }
+
+    return rows;
+  },
+});
