@@ -132,8 +132,6 @@ const DAILY_SESSION_TIMES = [
 
 const CONTACT_METHODS = [
   { value: "email", label: "Email" },
-  { value: "whatsapp", label: "Whatsapp" },
-  { value: "both", label: "Both" },
 ] as const;
 
 // ── Radio Indicator ──────────────────────────────────────────────────────
