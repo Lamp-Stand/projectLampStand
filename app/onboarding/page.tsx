@@ -14,6 +14,14 @@ import * as Flags from "country-flag-icons/react/3x2";
 
 const SEASONS = [
   {
+    value: "struggling_to_trust",
+    label: "Struggling to trust God",
+    icon: "🌊",
+  },
+] as const;
+
+const COMING_SOON_SEASONS = [
+  {
     value: "uncertain_future",
     label: "Feeling uncertain about the future",
     icon: "🌫️",
@@ -22,11 +30,6 @@ const SEASONS = [
     value: "pressure_stress",
     label: "Living under pressure or stress",
     icon: "⚖️",
-  },
-  {
-    value: "struggling_to_trust",
-    label: "Struggling to trust God",
-    icon: "🌊",
   },
   {
     value: "waiting",
@@ -132,8 +135,6 @@ const DAILY_SESSION_TIMES = [
 
 const CONTACT_METHODS = [
   { value: "email", label: "Email" },
-  { value: "whatsapp", label: "Whatsapp" },
-  { value: "both", label: "Both" },
 ] as const;
 
 // ── Radio Indicator ──────────────────────────────────────────────────────
@@ -371,15 +372,15 @@ const OnboardingPage = () => {
             </div>
 
             <div className="border border-[#e5e7eb] rounded-lg flex items-center h-13 focus-within:border-[#335E78]">
-              <div className="flex items-center px-3 border-r border-[#e5e7eb]">
-                <div className="w-6 h-4 mr-2">
+              <div className="flex items-center shrink-0 pl-2.5 pr-1.5 border-r border-[#e5e7eb] gap-1">
+                <div className="w-5 h-3.5 shrink-0">
                   <Flag countryCode={selectedCountry || "NG"} />
                 </div>
 
                 <select
                   value={selectedCountry}
                   onChange={(e) => setSelectedCountry(e.target.value)}
-                  className="bg-transparent outline-none text-sm appearance-none"
+                  className="bg-transparent outline-none text-sm appearance-none w-[72px] truncate"
                 >
                   {countries.map((c) => (
                     <option key={c} value={c}>
@@ -390,7 +391,7 @@ const OnboardingPage = () => {
               </div>
 
               <input
-                className="flex-1 px-4 h-full outline-none"
+                className="min-w-0 flex-1 px-3 h-full outline-none text-sm"
                 placeholder={countryCode || "+234"}
                 type="tel"
                 value={phoneNumber}
@@ -447,6 +448,30 @@ const OnboardingPage = () => {
                 </button>
               );
             })}
+
+            {/* ── Coming Soon divider ─────────────────────────────────────── */}
+            <div className="flex items-center gap-[10px] mt-[8px] mb-[2px]">
+              <span className="h-px flex-1 bg-[#e0e0e0]" />
+              <span className="text-[11px] font-medium text-[#999999] uppercase tracking-wider">
+                Coming Soon
+              </span>
+              <span className="h-px flex-1 bg-[#e0e0e0]" />
+            </div>
+
+            {COMING_SOON_SEASONS.map((season) => (
+              <button
+                key={season.value}
+                disabled
+                className="w-full flex items-center justify-between px-[20px] py-[8px] h-[40px] rounded-[4px] border-[0.5px] border-[#e0e0e0] bg-[#f5f5f5] text-left opacity-50 cursor-not-allowed"
+              >
+                <span className="text-[12px] font-medium text-[#999999] leading-normal">
+                  {season.label}
+                </span>
+                <span className="text-[10px] font-medium text-[#bbbbbb]">
+                  soon
+                </span>
+              </button>
+            ))}
           </div>
 
           {/* ── Section B: Daily session time ──────────────────────────────── */}
