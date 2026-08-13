@@ -135,6 +135,8 @@ const DAILY_SESSION_TIMES = [
 
 const CONTACT_METHODS = [
   { value: "email", label: "Email" },
+  { value: "whatsapp", label: "Whatsapp" },
+  { value: "both", label: "Both" },
 ] as const;
 
 // ── Radio Indicator ──────────────────────────────────────────────────────
@@ -185,8 +187,8 @@ const OnboardingPage = () => {
   const [countryCode, setCountryCode] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("NG");
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
-  const [dailySessionTime, setDailySessionTime] = useState<string | null>(null);
-  const [contactMethod, setContactMethod] = useState<string | null>(null);
+  const [dailySessionTime, setDailySessionTime] = useState<string | null>("early_morning");
+  const [contactMethod, setContactMethod] = useState<string | null>("email");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -250,7 +252,6 @@ const OnboardingPage = () => {
       await updateProfile({
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phoneNumber: `${countryCode}${phoneNumber.trim()}` || undefined,
       });
       setStep("onboarding");
     } catch {
@@ -274,8 +275,8 @@ const OnboardingPage = () => {
       }
       await completeOnboarding({
         spiritualSeason: selectedSeason,
-        studyTimePreference: dailySessionTime,
-        contactPreference: contactMethod,
+        studyTimePreference: dailySessionTime ?? undefined,
+        contactPreference: contactMethod ?? undefined,
         phoneNumber: phoneNumber ? `${countryCode}${phoneNumber.trim()}` : undefined,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
       });
@@ -371,35 +372,7 @@ const OnboardingPage = () => {
               />
             </div>
 
-            <div className="border border-[#e5e7eb] rounded-lg flex items-center h-13 focus-within:border-[#335E78]">
-              <div className="flex items-center shrink-0 pl-2.5 pr-1.5 border-r border-[#e5e7eb] gap-1">
-                <div className="w-5 h-3.5 shrink-0">
-                  <Flag countryCode={selectedCountry || "NG"} />
-                </div>
 
-                <select
-                  value={selectedCountry}
-                  onChange={(e) => setSelectedCountry(e.target.value)}
-                  className="bg-transparent outline-none text-sm appearance-none w-[72px] truncate"
-                >
-                  {countries.map((c) => (
-                    <option key={c} value={c}>
-                      {regionNames?.of(c)} (+{getCountryCallingCode(c as CountryCode)})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <input
-                className="min-w-0 flex-1 px-3 h-full outline-none text-sm"
-                placeholder={countryCode || "+234"}
-                type="tel"
-                value={phoneNumber}
-                onChange={(e) =>
-                  setPhoneNumber(e.target.value.replace(/\D/g, ""))
-                }
-              />
-            </div>
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
 
@@ -548,6 +521,44 @@ const OnboardingPage = () => {
             })}
           </div>
 
+          {/* Phone Number Field (Step 2, conditionally displayed) */}
+          {(contactMethod === "whatsapp" || contactMethod === "both") && (
+            <div className="mt-4 transition-all duration-300 ease-in-out">
+              <label className="block text-[14px] font-semibold text-[#335e78] mb-1.5">
+                Phone Number
+              </label>
+              <div className="border border-[#e5e7eb] bg-[#fcfcfc] rounded-lg flex items-center h-13 focus-within:border-[#335E78]">
+                <div className="flex items-center shrink-0 pl-2.5 pr-1.5 border-r border-[#e5e7eb] gap-1">
+                  <div className="w-5 h-3.5 shrink-0">
+                    <Flag countryCode={selectedCountry || "NG"} />
+                  </div>
+
+                  <select
+                    value={selectedCountry}
+                    onChange={(e) => setSelectedCountry(e.target.value)}
+                    className="bg-transparent outline-none text-sm appearance-none w-[72px] truncate"
+                  >
+                    {countries.map((c) => (
+                      <option key={c} value={c}>
+                        {regionNames?.of(c)} (+{getCountryCallingCode(c as CountryCode)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <input
+                  className="min-w-0 flex-1 px-3 h-full outline-none text-sm"
+                  placeholder={countryCode || "+234"}
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(e) =>
+                    setPhoneNumber(e.target.value.replace(/\D/g, ""))
+                  }
+                />
+              </div>
+            </div>
+          )}
+
           {error && <p className="text-red-500 text-sm mt-4">{error}</p>}
 
           <div className="mt-[25px]">
@@ -557,6 +568,7 @@ const OnboardingPage = () => {
                 !selectedSeason ||
                 !dailySessionTime ||
                 !contactMethod ||
+                ((contactMethod === "whatsapp" || contactMethod === "both") && !phoneNumber.trim()) ||
                 isLoading
               }
               onClick={handleCompleteOnboarding}
