@@ -53,7 +53,7 @@ export default function Dashboard() {
     <AppPage className="pb-journey-footer" backgroundClassName="bg-background">
       <header className="flex h-[146px] items-center justify-between px-8 pt-8">
         <div>
-          <p className="text-[12px] font-medium uppercase leading-[14px] text-primary-muted">
+          <p className="text-[12px] font-medium uppercase leading-[14px] text-primary-muted mb-3">
             Hi, {firstName}
           </p>
           <p className="text-[16px] font-medium leading-5 text-primary">
@@ -85,31 +85,33 @@ export default function Dashboard() {
             />
           </div>
           <div className="relative h-[312px] rounded-b-md border border-border-card bg-background px-5 pt-[22px]">
-            <p className="inline-flex rounded-xs bg-primary-light px-1.5 py-0.5 text-2xs font-medium uppercase leading-tight text-primary">
-              {isActive
-                ? `Active path . Day ${currentDay} of ${totalDays}`
-                : isComplete
-                  ? "Completed path"
-                  : "No active path"}
-            </p>
-            <div className="mt-3 flex items-center gap-1 text-primary-muted">
-              <BookOpenText aria-hidden="true" size={12} strokeWidth={1.7} />
-              <span className="text-2xs font-semibold uppercase leading-tight">
-                Formation in progress
-              </span>
+            <div className="flex flex-col items-start gap-[11px]">
+              <p className="inline-flex w-fit rounded-xs bg-primary-light px-1.5 py-0.5 text-2xs font-medium uppercase leading-tight text-primary">
+                {isActive
+                  ? `Active path . Day ${currentDay} of ${totalDays}`
+                  : isComplete
+                    ? "Completed path"
+                    : "No active path"}
+              </p>
+              <div className="flex items-center gap-1 text-primary-muted">
+                <BookOpenText aria-hidden="true" size={12} strokeWidth={1.7} />
+                <span className="text-2xs font-semibold uppercase leading-tight">
+                  Formation in progress
+                </span>
+              </div>
+              <h1
+                id="active-path-title"
+                className="text-card font-semibold leading-loose text-primary"
+              >
+                {pathTitle}
+              </h1>
+              <p className="inline-flex w-fit rounded-xs bg-primary px-3 py-1 text-xs font-normal leading-tight text-text-inverse">
+                Day {currentDay}: {SESSION_TITLE} . 7 min
+              </p>
+              <p className="max-w-full text-base font-normal leading-relaxed text-text-muted">
+                {SESSION_DESCRIPTION}
+              </p>
             </div>
-            <h1
-              id="active-path-title"
-              className="mt-1 text-card font-semibold leading-loose text-primary"
-            >
-              {pathTitle}
-            </h1>
-            <p className="mt-3 inline-flex rounded-xs bg-primary px-3 py-1 text-xs font-normal leading-tight text-text-inverse">
-              Day {currentDay}: {SESSION_TITLE} . 7 min
-            </p>
-            <p className="mt-3 text-base font-normal leading-relaxed text-text-muted">
-              {SESSION_DESCRIPTION}
-            </p>
             <button
               type="button"
               onClick={handlePrimaryAction}
@@ -128,7 +130,7 @@ export default function Dashboard() {
           <p className="text-sm font-semibold leading-compact text-primary">
             TODAY’S SCRIPTURE
           </p>
-          <blockquote className="mt-3 text-base font-normal leading-[17px] text-text-body">
+          <blockquote className="mt-3 text-base font-normal leading-[20px] text-text-body">
             “Be still, and know that I am God; I will be exalted among the
             nations, I will be exalted in the earth.”
           </blockquote>

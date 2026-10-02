@@ -63,7 +63,7 @@ function PathCard({ path }: { path: JourneyPath }) {
 
         {/* Title */}
         <p
-          className="font-sans text-md font-semibold leading-compact mt-journey-section"
+          className="font-sans text-md font-semibold leading-xl mt-journey-section"
           style={{ color: "var(--color-text-body)" }}
         >
           {path.title}
@@ -72,7 +72,7 @@ function PathCard({ path }: { path: JourneyPath }) {
         {/* Description */}
         <p
           className="font-sans text-xs font-normal leading-compact mt-[8px]"
-          style={{ color: "var(--color-text-body)", maxWidth: "205px" }}
+          style={{ color: "var(--color-text-body)", maxWidth: "250px" }}
         >
           {path.description}
         </p>
@@ -81,7 +81,10 @@ function PathCard({ path }: { path: JourneyPath }) {
       {/* Thumbnail */}
       <div
         className="relative shrink-0 w-[85px] rounded-xs overflow-hidden m-[9px]"
-        style={{ backgroundColor: "var(--color-surface-dark)", minHeight: "85px" }}
+        style={{
+          backgroundColor: "var(--color-surface-dark)",
+          minHeight: "85px",
+        }}
       >
         <Image
           src={path.thumbnailSrc}
@@ -104,9 +107,7 @@ function EmptyState() {
       >
         No path selected
       </h1>
-      <p
-        className="font-sans text-sm font-normal leading-normal text-text-body mb-[78px]"
-      >
+      <p className="font-sans text-sm font-normal leading-normal text-text-body mb-[78px]">
         Sorry you do not have an active path selected.
       </p>
       <Link

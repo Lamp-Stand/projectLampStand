@@ -81,7 +81,8 @@ export default function ContextSection({
           {content.paragraphs.map((paragraph, idx) => (
             <p
               key={idx}
-              className="font-sans text-base font-regular leading-loose text-text-body"
+              className="font-sans text-base font-regular text-text-body text-justify"
+              style={{ lineHeight: "28px" }}
             >
               {paragraph}
             </p>
@@ -115,17 +116,26 @@ export default function ContextSection({
 
         {/* Dots Centered — 5 dots, 2nd active */}
         <div className="flex items-center gap-1h">
-          <button onClick={() => scrollToSection(0)} aria-label="Go to Today's Journey">
+          <button
+            onClick={() => scrollToSection(0)}
+            aria-label="Go to Today's Journey"
+          >
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
           <div className="w-4 h-4 rounded-full bg-primary" />
           <button onClick={() => scrollToSection(2)} aria-label="Go to Insight">
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(3)} aria-label="Go to Personal Application">
+          <button
+            onClick={() => scrollToSection(3)}
+            aria-label="Go to Personal Application"
+          >
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(4)} aria-label="Go to Guided Prayer">
+          <button
+            onClick={() => scrollToSection(4)}
+            aria-label="Go to Guided Prayer"
+          >
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
         </div>

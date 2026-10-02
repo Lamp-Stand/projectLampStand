@@ -85,7 +85,10 @@ export default function TodaysJourneySection({
           {content.title}
         </h1>
 
-        <p className="font-sans text-base font-regular leading-loose text-text-body mb-journey-section">
+        <p
+          className="font-sans text-base font-regular text-text-body mb-journey-section text-justify"
+          style={{ lineHeight: "28px" }}
+        >
           {content.description}
         </p>
 
@@ -109,7 +112,11 @@ export default function TodaysJourneySection({
 
         <div className="flex flex-col gap-[24px]">
           {content.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="font-sans text-base font-regular leading-loose text-text-body">
+            <p
+              key={idx}
+              className="font-sans text-base font-regular text-text-body text-justify"
+              style={{ lineHeight: "28px" }}
+            >
               {paragraph}
             </p>
           ))}
@@ -127,10 +134,16 @@ export default function TodaysJourneySection({
           <button onClick={() => scrollToSection(2)} aria-label="Go to Insight">
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(3)} aria-label="Go to Personal Application">
+          <button
+            onClick={() => scrollToSection(3)}
+            aria-label="Go to Personal Application"
+          >
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(4)} aria-label="Go to Guided Prayer">
+          <button
+            onClick={() => scrollToSection(4)}
+            aria-label="Go to Guided Prayer"
+          >
             <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
         </div>
