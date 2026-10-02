@@ -8,6 +8,7 @@ interface InputProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   className?: string;
+  containerClassName?: string;
   label?: string;
 }
 
@@ -17,6 +18,7 @@ const Input = ({
   value,
   onChange,
   className,
+  containerClassName = "mb-4",
   label
 }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,13 +26,13 @@ const Input = ({
   const currentType = isPassword ? (showPassword ? "text" : "password") : type;
 
   return (
-    <div className="relative w-full mb-4">
-      <label htmlFor={label} className="block font-medium ">
+    <div className={`relative w-full ${containerClassName}`}>
+      <label htmlFor={label} className="mb-2 block text-base font-medium leading-relaxed text-text-body">
         {label}
       </label>
       <input
         type={currentType}
-        className={`h-12 w-full rounded-md border border-border p-2 pl-3 outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary ${isPassword ? 'pr-10' : 'pr-3'} ${className || ""}`}
+        className={`min-h-14 w-full rounded-md border border-border bg-surface px-4 py-3 text-base text-text-body outline-none transition-all placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary ${isPassword ? 'pr-12' : ''} ${className || ""}`}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
@@ -39,7 +41,7 @@ const Input = ({
         <button
           type="button"
           onClick={() => setShowPassword(!showPassword)}
-          className="absolute right-3 top-2/3 flex -translate-y-1/2 items-center justify-center p-1 text-text-body hover:text-primary focus:outline-none"
+          className="absolute bottom-2 right-2 flex size-10 items-center justify-center rounded-md text-text-body transition-colors hover:bg-primary-pale hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           aria-label={showPassword ? "Hide password" : "Show password"}
         >
           {showPassword ? (

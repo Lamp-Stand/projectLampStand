@@ -1,6 +1,6 @@
 :root {
   /* Increase this value to scale all named text tokens together. */
-  --font-scale: 1.2;
+  --font-scale: 1.25;
 }
 
 input::-webkit-outer-spin-button,

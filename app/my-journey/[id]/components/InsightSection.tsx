@@ -110,7 +110,7 @@ export default function InsightSection({
           {content.paragraphs.map((paragraph, idx) => (
             <p
               key={idx}
-              className="font-sans text-sm font-normal leading-normal text-text-body"
+              className="font-sans text-base font-regular leading-loose text-text-body"
             >
               {paragraph}
             </p>

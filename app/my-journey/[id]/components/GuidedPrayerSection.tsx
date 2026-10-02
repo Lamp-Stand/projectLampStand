@@ -153,7 +153,7 @@ export default function GuidedPrayerSection({
             </span>
           </div>
           <p
-            className="font-sans text-sm font-normal leading-snug"
+            className="font-sans text-base font-regular leading-loose"
             style={{ color: "var(--color-text-body)" }}
           >
             {content.prayerText}

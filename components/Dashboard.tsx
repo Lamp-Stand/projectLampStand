@@ -53,10 +53,10 @@ export default function Dashboard() {
     <AppPage className="pb-journey-footer" backgroundClassName="bg-background">
       <header className="flex h-[146px] items-center justify-between px-8 pt-8">
         <div>
-          <p className="text-[10px] font-medium uppercase leading-[14px] text-primary-muted">
+          <p className="text-[12px] font-medium uppercase leading-[14px] text-primary-muted">
             Hi, {firstName}
           </p>
-          <p className="text-[14px] font-medium leading-5 text-primary">
+          <p className="text-[16px] font-medium leading-5 text-primary">
             {isAuthenticated ? "Welcome Back" : "Welcome"}
           </p>
         </div>
