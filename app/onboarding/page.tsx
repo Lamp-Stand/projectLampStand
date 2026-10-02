@@ -56,15 +56,15 @@ const DAILY_SESSION_TIMES = [
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <path
           d="M12 2v2M12 8v2M4.93 10.93l1.41 1.41M17.66 10.93l-1.41 1.41M2 18h2M20 18h2M3 22h18M8 18c0-2.21 1.79-4 4-4s4 1.79 4 4"
-          stroke="#535353"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="12" cy="12" r="1.5" fill="#535353" />
+        <circle cx="12" cy="12" r="1.5" fill="var(--color-text-body)" />
         <path
           d="M12 5V2M7.05 7.05L4.93 4.93M16.95 7.05l2.12-2.12"
-          stroke="#535353"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
@@ -77,10 +77,10 @@ const DAILY_SESSION_TIMES = [
     subtitle: "A midday pause",
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="5" fill="#535353" />
+        <circle cx="12" cy="12" r="5" fill="var(--color-text-body)" />
         <path
           d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"
-          stroke="#535353"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
@@ -95,15 +95,15 @@ const DAILY_SESSION_TIMES = [
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <path
           d="M18 16c0 4-6 6-10 2s-2-10 2-10"
-          stroke="#535353"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="12" cy="12" r="4" fill="#535353" />
+        <circle cx="12" cy="12" r="4" fill="var(--color-text-body)" />
         <path
           d="M12 2v3M12 19v3M4.22 5.64l2.12 2.12M17.66 16.24l2.12 2.12M2 12h3M19 12h3"
-          stroke="#535353"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
@@ -118,8 +118,8 @@ const DAILY_SESSION_TIMES = [
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
         <path
           d="M20 12.5A7.5 7.5 0 1 1 11.5 5c.822 0 1.623.132 2.377.376A5.502 5.502 0 0 0 20 12.5Z"
-          fill="#535353"
-          stroke="#535353"
+          fill="var(--color-text-body)"
+          stroke="var(--color-text-body)"
           strokeWidth="1.5"
           strokeLinejoin="round"
         />
@@ -142,7 +142,7 @@ const RadioIndicator = ({ selected }: { selected: boolean }) => {
   if (selected) {
     return (
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-        <circle cx="9" cy="9" r="9" fill="#335E78" />
+        <circle cx="9" cy="9" r="9" fill="var(--color-primary)" />
         <path
           d="M5.5 9l2.5 2.5 5-5"
           stroke="white"
@@ -155,7 +155,7 @@ const RadioIndicator = ({ selected }: { selected: boolean }) => {
   }
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <circle cx="9" cy="9" r="8.5" stroke="#b3b3b3" strokeWidth="1" />
+      <circle cx="9" cy="9" r="8.5" stroke="var(--color-neutral)" strokeWidth="1" />
     </svg>
   );
 };
@@ -297,7 +297,7 @@ const OnboardingPage = () => {
   if (step === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -305,20 +305,20 @@ const OnboardingPage = () => {
   return (
     <div className="max-w-md md:max-w-3xl mx-auto w-full px-7 pt-7 pb-12 min-h-screen flex flex-col">
       {process.env.NODE_ENV === "development" && me === null && (
-        <div className="bg-[#EEF4F8] border border-[#335E78]/20 text-[#335E78] px-4 py-2.5 rounded-xl mb-6 flex items-center justify-between text-sm font-medium">
+        <div className="bg-primary-pale border border-primary/20 text-primary px-4 py-2.5 rounded-xl mb-6 flex items-center justify-between text-sm font-medium">
           <span className="flex items-center gap-1.5">
             🛠️ Dev Preview Mode (Unauthenticated)
           </span>
           <div className="flex gap-4">
             <button
               onClick={() => setStep("profile")}
-              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "profile" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
+              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "profile" ? "font-bold text-primary" : "text-text-body hover:text-primary"}`}
             >
               Step 1: Profile
             </button>
             <button
               onClick={() => setStep("onboarding")}
-              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "onboarding" ? "font-bold text-[#335E78]" : "text-[#535353] hover:text-[#335E78]"}`}
+              className={`underline decoration-dotted cursor-pointer transition-colors ${step === "onboarding" ? "font-bold text-primary" : "text-text-body hover:text-primary"}`}
             >
               Step 2: Onboarding
             </button>
@@ -337,17 +337,17 @@ const OnboardingPage = () => {
       {step === "profile" && (
         <div className="pb-10">
           <div>
-            <h1 className="text-2xl font-bold text-[#335E78]">
+            <h1 className="text-2xl font-bold text-primary">
               Complete Your Profile
             </h1>
-            <p className="text-[#535353] text-lg mt-2">
+            <p className="text-text-body text-lg mt-2">
               Please fill in the information below to create your account
             </p>
           </div>
 
           <div className="mt-8 space-y-4">
             <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
+              <label className="block text-text-body font-semibold mb-1.5">
                 First Name
               </label>
               <Input
@@ -359,7 +359,7 @@ const OnboardingPage = () => {
             </div>
 
             <div>
-              <label className="block text-[#535353] font-semibold mb-1.5">
+              <label className="block text-text-body font-semibold mb-1.5">
                 Last Name
               </label>
               <Input
@@ -370,8 +370,8 @@ const OnboardingPage = () => {
               />
             </div>
 
-            <div className="border border-[#e5e7eb] rounded-lg flex items-center h-13 focus-within:border-[#335E78]">
-              <div className="flex items-center px-3 border-r border-[#e5e7eb]">
+            <div className="border border-gray-200 rounded-lg flex items-center h-13 focus-within:border-primary">
+              <div className="flex items-center px-3 border-r border-gray-200">
                 <div className="w-6 h-4 mr-2">
                   <Flag countryCode={selectedCountry || "NG"} />
                 </div>
@@ -419,28 +419,28 @@ const OnboardingPage = () => {
         <div className="pb-10 flex flex-col flex-1">
           {/* ── Section A: Where are you right now? ────────────────────────── */}
           <div>
-            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+            <p className="text-base font-semibold text-primary leading-[24px]">
               Where are you right now?
             </p>
-            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+            <p className="text-sm font-normal text-text-body leading-snug mt-[6px]">
               Choose the season that feels most true for you today.
             </p>
           </div>
 
-          <div className="mt-[10px] flex flex-col gap-[12px]">
+          <div className="mt-[10px] flex flex-col gap-5">
             {SEASONS.map((season) => {
               const isSelected = selectedSeason === season.value;
               return (
                 <button
                   key={season.value}
                   onClick={() => setSelectedSeason(season.value)}
-                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[40px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
+                  className={`w-full flex items-center justify-between px-8 py-[8px] h-[40px] rounded-xs border-[0.5px] text-left transition-all duration-150 ${
                     isSelected
-                      ? "border-[#335E78] bg-[#EEF4F8]"
-                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
+                      ? "border-primary bg-primary-pale"
+                      : "border-neutral bg-background hover:border-primary-muted"
                   }`}
                 >
-                  <span className="text-[12px] font-medium text-[#335e78] leading-normal">
+                  <span className="text-sm font-medium text-primary leading-normal">
                     {season.label}
                   </span>
                   <RadioIndicator selected={isSelected} />
@@ -451,36 +451,36 @@ const OnboardingPage = () => {
 
           {/* ── Section B: Daily session time ──────────────────────────────── */}
           <div className="mt-[17px]">
-            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+            <p className="text-base font-semibold text-primary leading-[24px]">
               When would you like to do your daily session?
             </p>
-            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+            <p className="text-sm font-normal text-text-body leading-snug mt-[6px]">
               We&apos;ll send you a gentle reminder at this time each day.
             </p>
           </div>
 
-          <div className="mt-[10px] flex flex-col gap-[12px]">
+          <div className="mt-[10px] flex flex-col gap-5">
             {DAILY_SESSION_TIMES.map((option) => {
               const isSelected = dailySessionTime === option.value;
               return (
                 <button
                   key={option.value}
                   onClick={() => setDailySessionTime(option.value)}
-                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[54px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
+                  className={`w-full flex items-center justify-between px-8 py-[8px] h-[54px] rounded-xs border-[0.5px] text-left transition-all duration-150 ${
                     isSelected
-                      ? "border-[#335E78] bg-[#EEF4F8]"
-                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
+                      ? "border-primary bg-primary-pale"
+                      : "border-neutral bg-background hover:border-primary-muted"
                   }`}
                 >
                   <div className="flex items-center gap-[10px]">
                     <div className="size-[24px] shrink-0 flex items-center justify-center">
                       {option.icon}
                     </div>
-                    <div className="flex flex-col gap-[4px] leading-normal">
-                      <span className="text-[12px] font-medium text-[#335e78]">
+                    <div className="flex flex-col gap-1 leading-normal">
+                      <span className="text-sm font-medium text-primary">
                         {option.label}
                       </span>
-                      <span className="text-[12px] font-normal text-[#535353]">
+                      <span className="text-sm font-normal text-text-body">
                         {option.subtitle}
                       </span>
                     </div>
@@ -493,28 +493,28 @@ const OnboardingPage = () => {
 
           {/* ── Section C: Contact method ──────────────────────────────────── */}
           <div className="mt-[17px]">
-            <p className="text-[14px] font-semibold text-[#335e78] leading-[24px]">
+            <p className="text-base font-semibold text-primary leading-[24px]">
               How would you like us to keep in touch?
             </p>
-            <p className="text-[12px] font-normal text-[#535353] leading-[16px] mt-[6px]">
+            <p className="text-sm font-normal text-text-body leading-snug mt-[6px]">
               We only reach out when it matters — never spam.
             </p>
           </div>
 
-          <div className="mt-[10px] flex flex-col gap-[12px]">
+          <div className="mt-[10px] flex flex-col gap-5">
             {CONTACT_METHODS.map((option) => {
               const isSelected = contactMethod === option.value;
               return (
                 <button
                   key={option.value}
                   onClick={() => setContactMethod(option.value)}
-                  className={`w-full flex items-center justify-between px-[20px] py-[8px] h-[40px] rounded-[4px] border-[0.5px] text-left transition-all duration-150 ${
+                  className={`w-full flex items-center justify-between px-8 py-[8px] h-[40px] rounded-xs border-[0.5px] text-left transition-all duration-150 ${
                     isSelected
-                      ? "border-[#335E78] bg-[#EEF4F8]"
-                      : "border-[#b3b3b3] bg-[#fcfcfc] hover:border-[#b0ccd9]"
+                      ? "border-primary bg-primary-pale"
+                      : "border-neutral bg-background hover:border-primary-muted"
                   }`}
                 >
-                  <span className="text-[12px] font-medium text-[#335e78] leading-normal">
+                  <span className="text-sm font-medium text-primary leading-normal">
                     {option.label}
                   </span>
                   <RadioIndicator selected={isSelected} />

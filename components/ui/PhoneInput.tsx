@@ -186,7 +186,7 @@ const PhoneInput = ({
           >
             <path
               d="M1 1L5 5L9 1"
-              stroke="#535353"
+              stroke="var(--color-text-body)"
               strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -200,7 +200,7 @@ const PhoneInput = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full h-12 pl-14 pr-4 border border-[#D8D8D8] rounded-md outline-none focus:ring-1 focus:ring-[#335E78] focus:border-[#335E78] transition-all bg-white text-slate-700 placeholder:text-slate-400 ${className}`}
+          className={`h-12 w-full rounded-md border border-border bg-surface pl-14 pr-4 text-slate-700 outline-none transition-all placeholder:text-slate-400 focus:border-primary focus:ring-1 focus:ring-primary ${className}`}
         />
       </div>
     </div>

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useRouter, useParams } from "next/navigation";
+import JourneyPage from "@/components/layout/JourneyPage";
 
 export default function CompletedJourneyPage() {
   const router = useRouter();
@@ -41,16 +42,16 @@ export default function CompletedJourneyPage() {
     onSelect: (val: string) => void
   ) => {
     return (
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-3">
         {options.map((opt) => (
           <button
             key={opt}
             onClick={() => onSelect(opt)}
-            className="w-full bg-white border border-[#B3B3B3] rounded-[4px] px-[16px] py-[14px] flex items-center justify-between"
+            className="w-full bg-white border border-neutral rounded-xs px-6 py-[14px] flex items-center justify-between"
           >
             <span
-              className="font-sans text-[14px] font-normal text-left"
-              style={{ color: "#184159" }}
+              className="font-sans text-base font-normal text-left"
+              style={{ color: "var(--color-primary-ink)" }}
             >
               {opt}
             </span>
@@ -78,10 +79,10 @@ export default function CompletedJourneyPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-[100px]">
-      <div className="px-[21px] pt-[24px]">
+    <JourneyPage className="pb-journey-footer">
+      <div className="px-9 pt-journey-section">
         {/* Back Button */}
-        <button onClick={() => router.back()} className="mb-[24px]">
+        <button onClick={() => router.back()} className="mb-journey-section">
           <svg
             width="24"
             height="24"
@@ -91,7 +92,7 @@ export default function CompletedJourneyPage() {
           >
             <path
               d="M20 12H4M4 12L10 6M4 12L10 18"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -100,28 +101,28 @@ export default function CompletedJourneyPage() {
         </button>
 
         {/* Header Tags */}
-        <div className="flex items-center gap-[8px] mb-[16px]">
-          <span className="bg-[#335E78] text-white text-[10px] font-bold uppercase tracking-[0.5px] px-[8px] py-[4px] rounded-[16px]">
+        <div className="flex items-center gap-3 mb-[16px]">
+          <span className="bg-primary text-white text-2xs font-bold uppercase tracking-[0.5px] px-[8px] py-[4px] rounded-card">
             JOURNEY COMPLETE
           </span>
-          <span className="text-[10px] font-bold uppercase text-[#184159]">
+          <span className="text-2xs font-bold uppercase text-primary-ink">
             DAY 7/7
           </span>
         </div>
 
         {/* Title */}
-        <h1 className="font-sans text-[24px] font-semibold text-[#184159] leading-[32px] mb-[8px]">
+        <h1 className="font-sans text-display font-semibold text-primary-ink leading-[32px] mb-[8px]">
           You&apos;ve completed your first journey.
         </h1>
 
         {/* Subtitle */}
-        <p className="font-sans text-[14px] font-normal text-[#535353] leading-[18px] mb-[32px]">
+        <p className="font-sans text-base font-normal text-text-body leading-normal mb-[32px]">
           We&apos;d love to hear from you. This takes under two minutes.
         </p>
 
         {/* Question 1 */}
         <div className="mb-[32px]">
-          <h2 className="font-sans text-[15px] font-semibold text-[#184159] leading-[20px] mb-[12px]">
+          <h2 className="font-sans text-compact font-semibold text-primary-ink leading-[20px] mb-[12px]">
             After 7 days, which of these feels most true for you?
           </h2>
           {renderOptions(q1Options, q1, setQ1)}
@@ -129,7 +130,7 @@ export default function CompletedJourneyPage() {
 
         {/* Question 2 */}
         <div className="mb-[32px]">
-          <h2 className="font-sans text-[15px] font-semibold text-[#184159] leading-[20px] mb-[12px]">
+          <h2 className="font-sans text-compact font-semibold text-primary-ink leading-[20px] mb-[12px]">
             How does Lampstand compare with other ways you&apos;ve engaged with
             scripture?
           </h2>
@@ -138,7 +139,7 @@ export default function CompletedJourneyPage() {
 
         {/* Question 3 */}
         <div className="mb-[32px]">
-          <h2 className="font-sans text-[15px] font-semibold text-[#184159] leading-[20px] mb-[12px]">
+          <h2 className="font-sans text-compact font-semibold text-primary-ink leading-[20px] mb-[12px]">
             What would you like to do next?
           </h2>
           {renderOptions(q3Options, q3, setQ3)}
@@ -146,14 +147,14 @@ export default function CompletedJourneyPage() {
 
         {/* Question 4 (Textarea) */}
         <div className="mb-[32px]">
-          <h2 className="font-sans text-[15px] font-semibold text-[#184159] leading-[20px] mb-[12px]">
+          <h2 className="font-sans text-compact font-semibold text-primary-ink leading-[20px] mb-[12px]">
             Is there anything you&apos;d like to share about your experience —
             what helped, what didn&apos;t, or what you&apos;re still carrying?
           </h2>
           <textarea
             value={thoughts}
             onChange={(e) => setThoughts(e.target.value)}
-            className="w-full h-[113px] rounded-[4px] bg-white border border-slate-200 px-[14px] py-[15px] font-sans text-[12px] font-normal leading-[18px] text-[#184159] resize-none outline-none"
+            className="w-full h-[113px] rounded-xs bg-white border border-slate-200 px-[14px] py-[15px] font-sans text-sm font-normal leading-normal text-primary-ink resize-none outline-none"
             placeholder="Share my thoughts..."
           />
         </div>
@@ -164,13 +165,13 @@ export default function CompletedJourneyPage() {
             console.log("Submit Feedback", { q1, q2, q3, thoughts });
             router.push(`/my-journey/${params?.id}/looking-forward`);
           }}
-          className="w-full h-[48px] rounded-[8px] bg-[#335E78] flex items-center justify-center mb-[40px]"
+          className="w-full h-[48px] rounded-md bg-primary flex items-center justify-center mb-[40px]"
         >
-          <span className="font-sans text-[14px] font-medium text-white">
+          <span className="font-sans text-base font-medium text-white">
             Finish
           </span>
         </button>
       </div>
-    </div>
+    </JourneyPage>
   );
 }

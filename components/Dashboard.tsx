@@ -1,216 +1,175 @@
 "use client";
 
-import React from "react";
-import { Bell, Play } from "lucide-react";
-import BottomNav from "@/components/shared/BottomNav";
-import sailboatImg from "@/public/sailboat.png";
-import frame1 from "@/public/spotlight1.png";
-import frame2 from "@/public/spotlight2.png";
-import bookImg from "@/public/book-with-leaf.png";
-import crownImg from "@/public/crown-with-torch.png";
-import { useQuery } from "convex/react";
-import { api } from "@/convex/_generated/api";
+import Image from "next/image";
+import { Bell, BookOpenText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
+import AppPage from "@/components/layout/AppPage";
+import BottomNav from "@/components/shared/BottomNav";
+import { api } from "@/convex/_generated/api";
+import dashboardIllustration from "@/public/lampstand-dashboard-illustration.svg";
+import fearAnxietyIllustration from "@/public/lampstand-fear-anxiety.jpg";
+
+const SESSION_TITLE = "Naming the Struggle";
+const SESSION_DESCRIPTION =
+  "When things are uncertain, it's natural to want control and try to figure everything out before moving forward. But this scripture challenges that habit.";
+
 export default function Dashboard() {
-  const { isLoading, isAuthenticated } = useConvexAuth();
+  const { isAuthenticated } = useConvexAuth();
   const router = useRouter();
   const me = useQuery(api.users.me);
   const homeState = useQuery(api.paths.getHomeState);
   const discoveryPaths = useQuery(api.discovery.getPathsDiscoveryScreen);
-
-  // Default avatar if none provided
-  const profileImage =
-    me?.image || "https://i.pravatar.cc/150?u=a042581f4e29026704d";
   const firstName = me?.firstName || "there";
+  const isActive = homeState?.state === "active";
+  const isComplete = homeState?.state === "complete";
+  const currentDay = isActive ? homeState.currentDay : 1;
+  const totalDays = isActive ? homeState.totalDays : 7;
+  const pathTitle =
+    (isActive || isComplete) && homeState.pathTitle
+      ? homeState.pathTitle
+      : "Trust in Uncertainty";
+  const recommendationCount =
+    discoveryPaths?.filter((path) => path.category === "Fear & Anxiety")
+      .length ?? 6;
 
-  // Calculate progress safely
-  let progressPercentage = 0;
-  if (homeState && homeState.state === "active") {
-    progressPercentage = Math.round(
-      (homeState.completedDays.length / homeState.totalDays) * 100,
-    );
-  } else if (homeState && homeState.state === "complete") {
-    progressPercentage = 100;
-  }
+  const handlePrimaryAction = () => {
+    if (isActive) {
+      router.push(
+        homeState.sessionId
+          ? `/my-journey/${homeState.pathId}/session?sessionId=${homeState.sessionId}`
+          : `/my-journey/${homeState.pathId}`,
+      );
+      return;
+    }
+    if (isComplete) {
+      router.push(`/my-journey/${homeState.pathId}`);
+      return;
+    }
+    router.push("/paths");
+  };
 
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-20 relative overflow-x-hidden font-sans">
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-          .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
-          .hide-scrollbar::-webkit-scrollbar { display: none; }
-          .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        `,
-        }}
-      />
-
-      {/* Header */}
-      <header className="flex justify-between items-center px-6 pt-12 pb-6">
-        <div className="flex items-center gap-3">
-          {/* <img
-            src={profileImage}
-            alt="Profile"
-            className="w-12 h-12 rounded-full object-cover shadow-sm bg-slate-200"
-          /> */}
-          <div>
-            <p className="text-sm text-slate-500 font-medium">
-              Hi, {firstName}
-            </p>
-            {isAuthenticated ? (
-              <p className="text-sm text-slate-500 font-medium">Welcome Back</p>
-            ) : (
-              <p className="text-sm text-slate-500 font-medium">
-                Please{" "}
-                <a href="/auth" className="text-blue-500 underline">
-                  sign in
-                </a>{" "}
-                to continue
-              </p>
-            )}
-          </div>
+    <AppPage className="pb-journey-footer" backgroundClassName="bg-background">
+      <header className="flex h-[146px] items-center justify-between px-8 pt-8">
+        <div>
+          <p className="text-[10px] font-medium uppercase leading-[14px] text-primary-muted">
+            Hi, {firstName}
+          </p>
+          <p className="text-[14px] font-medium leading-5 text-primary">
+            {isAuthenticated ? "Welcome Back" : "Welcome"}
+          </p>
         </div>
+        <button
+          type="button"
+          aria-label="Notifications, 1 unread"
+          className="relative mr-1 grid size-8 place-items-center text-primary transition-opacity hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <Bell aria-hidden="true" size={20} strokeWidth={1.8} />
+          <span className="absolute right-[2px] top-[2px] grid size-[13px] place-items-center rounded-full bg-red-600 text-nano font-medium leading-none text-text-inverse">
+            1
+          </span>
+        </button>
       </header>
 
-      {/* Active Path Banner */}
-      <div className="px-6 mb-8">
-        <div
-          className="relative rounded-xl bg-[#9BB8C5] flex flex-col justify-end shadow-md group bg-cover bg-[center_top] bg-no-repeat overflow-hidden"
-          style={{
-            backgroundImage: `url(${sailboatImg.src})`,
-            minHeight: "260px",
-          }}
-        >
-          {/* Spacer to push overlay down */}
-          <div className="flex-1" />
-          {/* Card overlay */}
-          <div className="relative z-10 bg-white mx-3 mb-3 p-5 rounded-xl shadow-lg">
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-xs font-bold text-[#2A5975] bg-[#E3F0F8] px-2 py-1 rounded">
-                {homeState?.state === "active"
-                  ? "ACTIVE PATH"
-                  : homeState?.state === "complete"
-                    ? "COMPLETED PATH"
-                    : "NO ACTIVE PATH"}
-              </span>
-              <span className="text-sm font-semibold text-[#2A5975]">
-                {homeState?.state === "active"
-                  ? `Day ${homeState.currentDay} of ${homeState.totalDays}`
-                  : homeState?.state === "complete"
-                    ? "Finished"
-                    : ""}
-              </span>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="w-full h-2.5 bg-slate-100 rounded-full mb-3 overflow-hidden">
-              <div
-                className="h-full bg-[#305C76] rounded-full transition-all duration-500"
-                style={{ width: `${progressPercentage}%` }}
-              />
-            </div>
-            <p className="text-sm text-slate-500 mb-5">
-              {homeState?.state === "active"
-                ? "You're making great progress this week"
-                : homeState?.state === "complete"
-                  ? "You have completed this journey."
-                  : "Please select a path to get started."}
+      <main className="px-8">
+        <section aria-labelledby="active-path-title">
+          <div className="relative h-[290px] overflow-hidden rounded-t-md bg-surface-dashboard-card">
+            <Image
+              src={dashboardIllustration}
+              alt="Sailboat crossing rough water beneath storm clouds"
+              fill
+              priority
+              sizes="343px"
+              className="object-cover"
+            />
+          </div>
+          <div className="relative h-[312px] rounded-b-md border border-border-card bg-background px-5 pt-[22px]">
+            <p className="inline-flex rounded-xs bg-primary-light px-1.5 py-0.5 text-2xs font-medium uppercase leading-tight text-primary">
+              {isActive
+                ? `Active path . Day ${currentDay} of ${totalDays}`
+                : isComplete
+                  ? "Completed path"
+                  : "No active path"}
             </p>
-
-            <button
-              onClick={() => {
-                if (homeState?.state === "active") {
-                  if (homeState.sessionId) {
-                    // Go straight to today's session
-                    router.push(
-                      `/my-journey/${homeState.pathId}/session?sessionId=${homeState.sessionId}`,
-                    );
-                  } else {
-                    // Today's session already done, go to path overview
-                    router.push(`/my-journey/${homeState.pathId}`);
-                  }
-                } else if (homeState?.state === "complete") {
-                  router.push(`/my-journey/${homeState.pathId}`);
-                } else {
-                  router.push("/paths");
-                }
-              }}
-              className="w-full py-3.5 bg-[#305C76] text-white text-sm font-semibold rounded-lg shadow hover:bg-[#1E4B65] active:scale-[0.98] transition-all"
+            <div className="mt-3 flex items-center gap-1 text-primary-muted">
+              <BookOpenText aria-hidden="true" size={12} strokeWidth={1.7} />
+              <span className="text-2xs font-semibold uppercase leading-tight">
+                Formation in progress
+              </span>
+            </div>
+            <h1
+              id="active-path-title"
+              className="mt-1 text-card font-semibold leading-loose text-primary"
             >
-              {homeState?.state === "active"
-                ? "Continue"
-                : homeState?.state === "complete"
+              {pathTitle}
+            </h1>
+            <p className="mt-3 inline-flex rounded-xs bg-primary px-3 py-1 text-xs font-normal leading-tight text-text-inverse">
+              Day {currentDay}: {SESSION_TITLE} . 7 min
+            </p>
+            <p className="mt-3 text-base font-normal leading-relaxed text-text-muted">
+              {SESSION_DESCRIPTION}
+            </p>
+            <button
+              type="button"
+              onClick={handlePrimaryAction}
+              className="absolute inset-x-4 bottom-[13px] h-12 rounded-md bg-primary px-5 text-md font-medium leading-loose text-text-inverse transition-colors hover:bg-primary-hover active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {isActive
+                ? "Continue Today’s Session"
+                : isComplete
                   ? "Review Journey"
-                  : "Go to Paths"}
+                  : "Explore Formation Paths"}
             </button>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Spotlight Section */}
-      <div className="mb-8 pl-6">
-        <h2 className="text-lg font-semibold text-slate-700 mb-4">Spotlight</h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
-          {/* Spotlight Card 1 */}
-          <div className="shrink-0 w-64 h-36 rounded-xl bg-[#345d77] p-6 flex flex-col justify-between relative overflow-hidden shadow-sm snap-start group cursor-pointer">
-            <div className="absolute right-0 bottom-0 w-[100%] h-full flex items-end justify-end">
-              <img
-                src={frame1.src}
-                alt="Thumbnail"
-                className="w-[100%] h-[100%] object-cover"
-              />
-            </div>
-          </div>
+        <aside className="mt-10 rounded-xs border-l-[3px] border-primary bg-primary-subtle px-4 py-[14px]">
+          <p className="text-sm font-semibold leading-compact text-primary">
+            TODAY’S SCRIPTURE
+          </p>
+          <blockquote className="mt-3 text-base font-normal leading-[17px] text-text-body">
+            “Be still, and know that I am God; I will be exalted among the
+            nations, I will be exalted in the earth.”
+          </blockquote>
+          <cite className="mt-1 block text-base font-semibold not-italic leading-compact text-primary">
+            Psalm 46:10 (NIV)
+          </cite>
+        </aside>
 
-          {/* Spotlight Card 2 */}
-          <div className="shrink-0 w-64 h-36 rounded-xl bg-[#496E87] p-4 flex flex-col justify-between relative overflow-hidden shadow-sm snap-start group cursor-pointer">
-            {/* Person Face placeholder 2 */}
-            <div className="absolute right-0 bottom-0 w-[100%] h-full flex items-end justify-end">
-              <img
-                src={frame2.src}
-                alt="Thumbnail"
-                className="w-[100%] h-[100%] object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Recommended For You */}
-      <div className="mb-24 pl-6">
-        <h2 className="text-lg font-semibold text-slate-700 mb-4">
-          Recommended For You
-        </h2>
-        <div className="flex overflow-x-auto pb-4 space-x-4 hide-scrollbar snap-x snap-mandatory pr-3">
-          {discoveryPaths && (
-            <div className="group cursor-pointer shrink-0 w-50 snap-start">
-              <div className="bg-[rgba(212,221,228,1)] aspect-square rounded-xl mb-3 flex items-center justify-center relative overflow-hidden shadow-sm transition-shadow group-hover:shadow-md">
-                {/* Book illustration */}
-                <div className="relative w-full h-full flex items-center justify-center transform group-hover:scale-105 transition-transform">
-                  <img
-                    src={bookImg.src}
-                    alt="The Way of Wisdom"
-                    className="w-full h-full object-contain p-3"
-                  />
-                </div>
-              </div>
-              <h3 className="font-bold text-[15px] text-slate-800 mb-0.5">
-                Fear & Anxiety
-              </h3>
-              <p className="text-[13px] text-slate-400">
-                {
-                  discoveryPaths.filter((p) => p.category === "Fear & Anxiety")
-                    .length
-                }{" "}
-                Formation Paths
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
+        <section aria-labelledby="recommended-title" className="mt-10">
+          <h2
+            id="recommended-title"
+            className="text-base font-medium leading-normal text-surface-dark"
+          >
+            Recommended For You
+          </h2>
+          <button
+            type="button"
+            onClick={() => router.push("/paths")}
+            className="group mt-[17px] block w-[146px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            <span className="relative block h-[121px] overflow-hidden rounded-xs bg-surface-dashboard-card">
+              <span className="absolute left-8 top-[15px] block size-[106px] overflow-hidden">
+                <Image
+                  src={fearAnxietyIllustration}
+                  alt="Book and olive branch illustration"
+                  fill
+                  sizes="106px"
+                  className="translate-x-[9%] -translate-y-[9%] object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                />
+              </span>
+            </span>
+            <span className="mt-4 block text-base font-semibold leading-tight text-surface-dark">
+              Fear &amp; Anxiety
+            </span>
+            <span className="mt-1 block text-sm font-normal leading-[13px] text-text-muted">
+              {recommendationCount || 6} Formation Paths
+            </span>
+          </button>
+        </section>
+      </main>
       <BottomNav activeTab="home" />
-    </div>
+    </AppPage>
   );
 }

@@ -8,7 +8,7 @@ interface ButtonProps {
 const Button = ({ text, onClick, className, isDisabled }: ButtonProps) => {
   return (
     <button
-      className={`bg-[#335E78] text-white px-4 py-3 border border-[#335E78] rounded-lg  ${className || ""} ${isDisabled ? "bg-[#828282] cursor-not-allowed" : ""}`}
+      className={`rounded-lg border border-primary bg-primary px-4 py-3 text-white ${className || ""} ${isDisabled ? "cursor-not-allowed bg-muted" : ""}`}
       onClick={onClick}
       disabled={isDisabled}
     >

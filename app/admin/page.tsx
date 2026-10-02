@@ -39,13 +39,13 @@ const seasonLabels: Record<string, string> = {
 };
 
 const seasonColors = [
-  "#5B8BA0",
-  "#C17B5E",
-  "#8B7AA8",
-  "#D4A86A",
-  "#6B8E7B",
-  "#A8B5C0",
-  "#D6D6D6",
+  "var(--color-chart-blue)",
+  "var(--color-chart-orange)",
+  "var(--color-chart-purple)",
+  "var(--color-chart-gold)",
+  "var(--color-chart-green)",
+  "var(--color-chart-muted)",
+  "var(--color-chart-neutral)",
 ];
 
 const feedbackLabels: Record<string, string> = {
@@ -109,19 +109,19 @@ export default function AdminOverviewPage() {
       <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#5B9A79]" aria-hidden="true" />
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#5B9A79]">
+            <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-success">
               Live data
             </span>
           </div>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#263D4A]">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-admin-heading">
             Overview
           </h1>
-          <p className="mt-2 text-sm text-[#6C7780]">
+          <p className="mt-2 text-sm text-text-admin-body">
             A clear view of what is happening across Lampstand.
           </p>
         </div>
-        <p className="text-xs text-[#8A959C]">
+        <p className="text-xs text-text-admin-muted">
           {new Intl.DateTimeFormat("en-US", {
             weekday: "long",
             month: "short",
@@ -219,7 +219,7 @@ export default function AdminOverviewPage() {
                     verticalAlign="bottom"
                     height={42}
                     formatter={(value) => (
-                      <span className="text-xs text-[#6C7780]">{value}</span>
+                      <span className="text-xs text-text-admin-body">{value}</span>
                     )}
                   />
                 </PieChart>
@@ -238,23 +238,23 @@ export default function AdminOverviewPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={completionTrend} margin={{ left: -20, right: 8 }}>
-                  <CartesianGrid stroke="#EEF1F3" vertical={false} />
+                  <CartesianGrid stroke="var(--color-border-admin-subtle)" vertical={false} />
                   <XAxis
                     dataKey="date"
                     tickFormatter={(date) => date.slice(5)}
-                    tick={{ fill: "#8A959C", fontSize: 11 }}
+                    tick={{ fill: "var(--color-text-admin-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                     interval={4}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#8A959C", fontSize: 11 }}
+                    tick={{ fill: "var(--color-text-admin-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#335E78" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--color-primary)" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -285,11 +285,11 @@ export default function AdminOverviewPage() {
                   layout="vertical"
                   margin={{ left: 16, right: 16, top: 8, bottom: 8 }}
                 >
-                  <CartesianGrid stroke="#EEF1F3" horizontal={false} />
+                  <CartesianGrid stroke="var(--color-border-admin-subtle)" horizontal={false} />
                   <XAxis
                     type="number"
                     allowDecimals={false}
-                    tick={{ fill: "#8A959C", fontSize: 11 }}
+                    tick={{ fill: "var(--color-text-admin-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
@@ -300,7 +300,7 @@ export default function AdminOverviewPage() {
                     interval={0}
                     tickMargin={8}
                     tick={{
-                      fill: "#6C7780",
+                      fill: "var(--color-text-admin-body)",
                       fontSize: 11,
                     }}
                     tickLine={false}
@@ -309,7 +309,7 @@ export default function AdminOverviewPage() {
                   <Tooltip />
                   <Bar
                     dataKey="enrolledCount"
-                    fill="#6B8E7B"
+                    fill="var(--color-chart-green)"
                     barSize={20}
                     radius={[0, 5, 5, 0]}
                   />
@@ -331,22 +331,22 @@ export default function AdminOverviewPage() {
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={feedbackChartData} margin={{ left: -20, right: 8 }}>
-                  <CartesianGrid stroke="#EEF1F3" vertical={false} />
+                  <CartesianGrid stroke="var(--color-border-admin-subtle)" vertical={false} />
                   <XAxis
                     dataKey="response"
-                    tick={{ fill: "#6C7780", fontSize: 11 }}
+                    tick={{ fill: "var(--color-text-admin-body)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                     interval={0}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#8A959C", fontSize: 11 }}
+                    tick={{ fill: "var(--color-text-admin-muted)", fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
                   />
                   <Tooltip />
-                  <Bar dataKey="count" fill="#C17B5E" radius={[5, 5, 0, 0]} />
+                  <Bar dataKey="count" fill="var(--color-chart-orange)" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -360,14 +360,14 @@ export default function AdminOverviewPage() {
 function ChartLoading() {
   return (
     <div className="flex h-full items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#D9E4EA] border-t-[#335E78]" />
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-border-spinner border-t-primary" />
     </div>
   );
 }
 
 function ChartEmpty() {
   return (
-    <div className="flex h-full items-center justify-center text-sm text-[#8A959C]">
+    <div className="flex h-full items-center justify-center text-sm text-text-admin-muted">
       No data available yet.
     </div>
   );

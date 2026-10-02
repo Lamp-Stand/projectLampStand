@@ -9,6 +9,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { LogOut, Mail, Phone, Compass, Globe, ChevronRight, AlertTriangle, ArrowLeft } from 'lucide-react';
 import Loader from "@/components/ui/loader";
 import ConfirmationModal from "@/components/ui/ConfirmationModal";
+import AppPage from "@/components/layout/AppPage";
 
 const SPIRITUAL_SEASON_LABELS: Record<string, string> = {
   uncertain_future: "Facing an Uncertain Future",
@@ -93,7 +94,7 @@ const ProfilePage = () => {
 
   if (me === undefined) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-[#FDFDFD]">
+      <div className="flex h-screen w-full items-center justify-center bg-page">
         <Loader />
       </div>
     );
@@ -112,20 +113,20 @@ const ProfilePage = () => {
   const avatarUrl = me?.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=335E78&color=fff&size=128`;
 
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#FDFDFD] text-slate-800 pb-32 relative overflow-x-hidden font-sans sm:border-slate-200">
+    <AppPage className="pb-32 sm:border-slate-200">
       {/* Header */}
       <header className="flex items-center px-6 pt-12 pb-4">
         <button
           onClick={() => router.back()}
-          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
+          className="text-primary-active mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
         >
           <ArrowLeft className="w-10 h-10" />
         </button>
       </header>
 
       <div className="ml-8 mt-10">
-        <h1 className="text-2xl font-semibold text-[#2A5975]">Profile</h1>
-        <p className="text-[17px] text-[#535353]">Manage your Lampstand Profile from here.</p>
+        <h1 className="text-2xl font-semibold text-primary-deep">Profile</h1>
+        <p className="text-profile text-text-body">Manage your Lampstand Profile from here.</p>
       </div>
 
       {/* User Info Card */}
@@ -134,10 +135,10 @@ const ProfilePage = () => {
           <img 
             src={avatarUrl} 
             alt={fullName} 
-            className="w-16 h-16 rounded-full object-cover shadow-sm bg-slate-200 border-2 border-[#DCE3E8]"
+            className="w-16 h-16 rounded-full object-cover shadow-sm bg-slate-200 border-2 border-border-avatar"
           />
           <div className="flex-1 min-w-0">
-            <h2 className="text-lg font-bold text-[#2A5975] truncate">{fullName}</h2>
+            <h2 className="text-lg font-bold text-primary-deep truncate">{fullName}</h2>
             <p className="text-sm text-slate-500 truncate flex items-center gap-1.5 mt-0.5">
               <Mail className="w-3.5 h-3.5 text-slate-400" />
               {email}
@@ -148,19 +149,19 @@ const ProfilePage = () => {
 
       {/* Profile Menu Items */}
       <div className="mt-8 px-6 mb-8">
-        <div className="divide-y divide-[#535353] border-b border-[#535353]">
+        <div className="divide-y divide-text-body border-b border-text-body">
           {profileMenuItems.map((item) => (
             <button
               key={item.id}
               id={item.id}
               onClick={() => handleItemClick(item.href)}
-              className={`${isActive(item.href) ? "bg-gray-50" : ""} w-full flex items-center justify-between py-4 px-3 -mx-3 rounded-xl text-left group hover:bg-[#EEF4F8]/60 transition-colors duration-150`}
+              className={`${isActive(item.href) ? "bg-gray-50" : ""} w-full flex items-center justify-between py-4 px-3 -mx-3 rounded-xl text-left group hover:bg-primary-pale/60 transition-colors duration-150`}
             >
               <div>
-                <p className="text-[19px] text-[#535353] pt-2">{item.label}</p>
-                <p className="text-[14px] text-[#535353] mt-0.5">{item.description}</p>
+                <p className="text-profile-title text-text-body pt-2">{item.label}</p>
+                <p className="text-base text-text-body mt-0.5">{item.description}</p>
               </div>
-              <ChevronRight className="w-6 h-6 stroke-[2px] text-[#335E78] flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              <ChevronRight className="w-6 h-6 stroke-[2px] text-primary flex-shrink-0 group-hover:translate-x-0.5 transition-transform" />
             </button>
           ))}
         </div>
@@ -171,18 +172,18 @@ const ProfilePage = () => {
         <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Your Journey Details</h3>
         <div className="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-sm divide-y divide-slate-100">
           <div className="p-4 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-[#E3F0F8] flex items-center justify-center shrink-0">
-              <Compass className="w-5 h-5 text-[#2A5975]" />
+            <div className="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center shrink-0">
+              <Compass className="w-5 h-5 text-primary-deep" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-slate-400 font-semibold uppercase">Spiritual Season</p>
-              <p className="text-sm font-bold text-[#2A5975] mt-0.5 truncate">{spiritualSeason}</p>
+              <p className="text-sm font-bold text-primary-deep mt-0.5 truncate">{spiritualSeason}</p>
             </div>
           </div>
 
           <div className="p-4 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-[#E3F0F8] flex items-center justify-center shrink-0">
-              <Phone className="w-5 h-5 text-[#2A5975]" />
+            <div className="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center shrink-0">
+              <Phone className="w-5 h-5 text-primary-deep" />
             </div>
             <div>
               <p className="text-xs text-slate-400 font-semibold uppercase">Phone Number</p>
@@ -191,8 +192,8 @@ const ProfilePage = () => {
           </div>
 
           <div className="p-4 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-lg bg-[#E3F0F8] flex items-center justify-center shrink-0">
-              <Globe className="w-5 h-5 text-[#2A5975]" />
+            <div className="w-10 h-10 rounded-lg bg-primary-soft flex items-center justify-center shrink-0">
+              <Globe className="w-5 h-5 text-primary-deep" />
             </div>
             <div>
               <p className="text-xs text-slate-400 font-semibold uppercase">Region</p>
@@ -206,14 +207,14 @@ const ProfilePage = () => {
       {activeSubscription && (
         <div className="px-6 mb-8">
           <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Active Support</h3>
-          <div className="bg-white border border-[#E3F0F8] rounded-2xl p-5 shadow-sm">
+          <div className="bg-white border border-primary-soft rounded-2xl p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-sm font-bold text-[#2A5975]">Monthly Donation</p>
+                <p className="text-sm font-bold text-primary-deep">Monthly Donation</p>
                 <p className="text-xs text-slate-500 mt-0.5">Thank you for your ongoing support!</p>
               </div>
               <div className="text-right">
-                <p className="text-lg font-bold text-[#2A5975]">{activeSubscription.displayAmountLabel}</p>
+                <p className="text-lg font-bold text-primary-deep">{activeSubscription.displayAmountLabel}</p>
               </div>
             </div>
             
@@ -252,7 +253,7 @@ const ProfilePage = () => {
       />
 
       <BottomNav activeTab="profile" />
-    </div>
+    </AppPage>
   );
 };
 

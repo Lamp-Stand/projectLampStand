@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 function AsteriskActive() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="#335E78" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="var(--color-primary)" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -21,7 +21,7 @@ function AsteriskActive() {
 function AsteriskLocked() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="#B3B3B3" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M19.07 4.93L4.93 19.07" stroke="var(--color-neutral)" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -29,7 +29,7 @@ function AsteriskLocked() {
 function AsteriskDone() {
   return (
     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M4 12L9 17L20 7" stroke="#335E78" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M4 12L9 17L20 7" stroke="var(--color-primary)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -37,7 +37,7 @@ function AsteriskDone() {
 function PlayActive() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="9" cy="9" r="9" fill="#335E78" />
+      <circle cx="9" cy="9" r="9" fill="var(--color-primary)" />
       <path d="M7.5 6L12 9L7.5 12V6Z" fill="white" />
     </svg>
   );
@@ -46,8 +46,8 @@ function PlayActive() {
 function PlayLocked() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="9" cy="9" r="9" fill="#D9D9D9" />
-      <path d="M7.5 6L12 9L7.5 12V6Z" fill="#B3B3B3" />
+      <circle cx="9" cy="9" r="9" fill="var(--color-border-subtle)" />
+      <path d="M7.5 6L12 9L7.5 12V6Z" fill="var(--color-neutral)" />
     </svg>
   );
 }
@@ -55,8 +55,8 @@ function PlayLocked() {
 function CheckDone() {
   return (
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="9" cy="9" r="9" fill="#E8F4F0" />
-      <path d="M5.5 9L7.5 11L12.5 7" stroke="#2A7A5A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="9" cy="9" r="9" fill="var(--color-success-soft)" />
+      <path d="M5.5 9L7.5 11L12.5 7" stroke="var(--color-success-deep)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -103,7 +103,7 @@ export default function PathDetailPage() {
   if (livePath === undefined || overview === undefined) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="w-8 h-8 border-4 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -140,22 +140,22 @@ export default function PathDetailPage() {
       {/* ── Hero banner ─────────────────────────────────────────────────── */}
       <div
         className="relative w-full rounded-b-[32px] overflow-hidden pt-[20px] pb-[32px]"
-        style={{ backgroundColor: "rgba(51, 94, 120, 0.15)" }}
+        style={{ backgroundColor: "var(--color-primary-wash)" }}
       >
         {/* Back button */}
-        <div className="px-[20px] mb-[16px]">
+        <div className="px-8 mb-[16px]">
           <button
             onClick={() => router.back()}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px]"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card"
           >
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20 12H4M4 12L10 6M4 12L10 18" stroke="#335E78" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M20 12H4M4 12L10 6M4 12L10 18" stroke="var(--color-primary)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>
 
         {/* Thumbnail */}
-        <div className="relative w-[186px] h-[206px] mx-auto rounded-[4px] overflow-hidden bg-surface">
+        <div className="relative w-[186px] h-[206px] mx-auto rounded-xs overflow-hidden bg-surface">
           <Image
             src="/icons/images/path_trust_uncertainty.svg"
             alt={overview.title}
@@ -168,16 +168,16 @@ export default function PathDetailPage() {
         </div>
 
         {/* Title & description */}
-        <div className="px-[20px] text-center mt-[12px]">
+        <div className="px-8 text-center mt-[12px]">
           <h1
-            className="font-sans text-[20px] font-semibold leading-[24px]"
-            style={{ color: "#184159" }}
+            className="font-sans text-lg font-semibold leading-[24px]"
+            style={{ color: "var(--color-primary-ink)" }}
           >
             {overview.title}
           </h1>
           <p
-            className="font-sans text-[11px] font-normal leading-[15px] mt-[4px] mx-auto"
-            style={{ color: "#535353", maxWidth: "205px" }}
+            className="font-sans text-xs font-normal leading-compact mt-[4px] mx-auto"
+            style={{ color: "var(--color-text-body)", maxWidth: "205px" }}
           >
             Learn to rest in God’s unchanging character even when the path ahead is unclear or unsettling.
           </p>
@@ -188,9 +188,9 @@ export default function PathDetailPage() {
       <div className="flex justify-center -mt-[20px]">
         <Link
           href={`/my-journey/1/session?sessionId=${continueSession?.sessionId ?? ""}`}
-          className="w-[275px] h-[42px] rounded-[8px] bg-primary flex items-center justify-center gap-[12px]"
+          className="w-[275px] h-journey-button rounded-md bg-primary flex items-center justify-center gap-5"
         >
-          <span className="font-sans text-[14px] font-medium leading-[22px] text-white">
+          <span className="font-sans text-base font-medium leading-loose text-white">
             {isReviewing ? "Review Session" : "Continue Reading"}
           </span>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -201,14 +201,14 @@ export default function PathDetailPage() {
       </div>
 
       {/* ── Progress chips (Day 1–7) ─────────────────────────────────────── */}
-      <div className="pl-[19px] mt-[24px]">
+      <div className="pl-[19px] mt-journey-section">
         <p
-          className="font-sans text-[14px] font-semibold leading-[15px] mb-[19px]"
-          style={{ color: "#535353" }}
+          className="font-sans text-base font-semibold leading-compact mb-[19px]"
+          style={{ color: "var(--color-text-body)" }}
         >
           Reading Schedule
         </p>
-        <div className="flex gap-[8px] overflow-x-auto pb-[4px] hide-scrollbar">
+        <div className="flex gap-3 overflow-x-auto pb-[4px] hide-scrollbar">
           {overview.sessions.map((session) => {
             const isActive = session.status === "available";
 
@@ -220,20 +220,20 @@ export default function PathDetailPage() {
             return (
               <div
                 key={session.sessionId}
-                className="h-[59px] w-[53px] rounded-[8px] overflow-hidden flex flex-col items-center justify-center gap-[4px] shrink-0"
+                className="h-[59px] w-[53px] rounded-md overflow-hidden flex flex-col items-center justify-center gap-1 shrink-0"
                 style={{
-                  backgroundColor: isActive ? "#D9D9D9" : "#335E78",
+                  backgroundColor: isActive ? "var(--color-border-subtle)" : "var(--color-primary)",
                 }}
               >
                 <span
-                  className="font-sans text-[10px] font-normal"
-                  style={{ color: isActive ? "#888888" : "#FFFFFF" }}
+                  className="font-sans text-2xs font-normal"
+                  style={{ color: isActive ? "var(--color-neutral-dark)" : "var(--color-surface)" }}
                 >
                   {dayAbbr}
                 </span>
                 <span
-                  className="font-sans text-[16px] font-medium"
-                  style={{ color: isActive ? "#888888" : "#FFFFFF" }}
+                  className="font-sans text-md font-medium"
+                  style={{ color: isActive ? "var(--color-neutral-dark)" : "var(--color-surface)" }}
                 >
                   {dateNum}
                 </span>
@@ -244,16 +244,16 @@ export default function PathDetailPage() {
       </div>
 
       {/* ── Overview ────────────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px]">
+      <div className="px-[19px] mt-journey-section">
         <p
-          className="font-sans text-[14px] font-semibold leading-[15px] mb-[6px]"
-          style={{ color: "#535353" }}
+          className="font-sans text-base font-semibold leading-compact mb-[6px]"
+          style={{ color: "var(--color-text-body)" }}
         >
           Overview
         </p>
         <p
-          className="font-sans text-[11px] font-normal leading-[15px]"
-          style={{ color: "#535353" }}
+          className="font-sans text-xs font-normal leading-compact"
+          style={{ color: "var(--color-text-body)" }}
         >
           This {overview.totalDays}-day path is designed to help you rely on God&apos;s steady
           presence and character when life feels unclear or unpredictable.
@@ -261,10 +261,10 @@ export default function PathDetailPage() {
       </div>
 
       {/* ── Sessions list ────────────────────────────────────────────────── */}
-      <div className="px-[19px] mt-[24px] pb-[200px]">
+      <div className="px-[19px] mt-journey-section pb-[200px]">
         <p
-          className="font-sans text-[14px] font-semibold leading-[15px] mb-[16px]"
-          style={{ color: "#535353" }}
+          className="font-sans text-base font-semibold leading-compact mb-[16px]"
+          style={{ color: "var(--color-text-body)" }}
         >
           Sessions
         </p>
@@ -283,19 +283,19 @@ export default function PathDetailPage() {
                   </div>
                   <div className="flex flex-col gap-[2px]">
                     <span
-                      className="font-sans text-[11px] font-normal leading-[15px]"
-                      style={{ color: "#535353" }}
+                      className="font-sans text-xs font-normal leading-compact"
+                      style={{ color: "var(--color-text-body)" }}
                     >
                       Session {session.dayNumber}
                     </span>
                     <span
-                      className="font-sans text-[12px] font-semibold leading-[15px]"
-                      style={{ color: isLocked ? "#B3B3B3" : "#1E1E1E" }}
+                      className="font-sans text-sm font-semibold leading-compact"
+                      style={{ color: isLocked ? "var(--color-neutral)" : "var(--color-surface-dark)" }}
                     >
                       {session.title}
                     </span>
                     {isDone && (
-                      <span className="font-sans text-[10px] font-normal" style={{ color: "#2A7A5A" }}>
+                      <span className="font-sans text-2xs font-normal" style={{ color: "var(--color-success-deep)" }}>
                         Completed
                       </span>
                     )}
@@ -322,7 +322,7 @@ export default function PathDetailPage() {
                 {index < overview.sessions.length - 1 && (
                   <div
                     className="mt-[15px]"
-                    style={{ borderTop: "0.5px solid #E8E8E8" }}
+                    style={{ borderTop: "0.5px solid var(--color-border-card)" }}
                   />
                 )}
               </div>

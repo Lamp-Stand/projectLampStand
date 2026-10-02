@@ -33,18 +33,18 @@ const ConfirmationModal = ({
       />
 
       {/* Modal card */}
-      <div className="relative bg-white rounded-lg shadow-xl w-[85%] max-w-sm mx-auto p-6">
+      <div className="relative mx-auto w-[85%] max-w-sm rounded-lg bg-surface p-6 shadow-xl">
         {/* Close button */}
         <button
           id={`${idPrefix}-close`}
           onClick={onCancel}
-          className="absolute top-4 right-4 text-[#26392D] hover:text-slate-600 transition-colors"
+          className="absolute top-4 right-4 text-text-modal-close transition-colors hover:text-slate-600"
         >
           <X className="w-8 h-8" />
         </button>
 
         {/* Message */}
-        <p className="text-center text-[15px] text-[#535353] mt-10 mb-8 px-2">
+        <p className="mt-10 mb-8 px-2 text-center text-compact text-text-body">
           {message}
         </p>
 
@@ -53,14 +53,14 @@ const ConfirmationModal = ({
           <button
             id={`${idPrefix}-yes`}
             onClick={onConfirm}
-            className="flex-1 bg-[#2A5975] text-white rounded-md py-4 text-[16px] font-medium hover:bg-[#224a62] active:scale-95 transition-all"
+            className="flex-1 rounded-md bg-primary-deep py-4 text-md font-medium text-white transition-all hover:bg-primary-deep-hover active:scale-95"
           >
             Yes
           </button>
           <button
             id={`${idPrefix}-no`}
             onClick={onCancel}
-            className="flex-1 border border-[#335E78] text-slate-700 rounded-md py-4 text-[16px] font-medium hover:bg-slate-50 active:scale-95 transition-all"
+            className="flex-1 rounded-md border border-primary py-4 text-md font-medium text-slate-700 transition-all hover:bg-slate-50 active:scale-95"
           >
             No
           </button>

@@ -9,10 +9,10 @@ interface pathCardProps {
 
 const Pathcard = ({ title, image, description, duration }: pathCardProps) => {
   return (
-    <div className="flex justify-between items-center p-3.5 bg-white rounded-sm border border-slate-100 shadow-[0_2px_8px_-4px_rgba(0,0,0,0.05)] transition-shadow hover:shadow-[0_4px_12px_-4px_rgba(0,0,0,0.1)] cursor-pointer group">
+    <div className="flex cursor-pointer items-center justify-between rounded-sm border border-slate-100 bg-white p-3.5 shadow-card-subtle transition-shadow hover:shadow-card-hover group">
       {/* Left Content */}
       <div className="flex-1 pr-3">
-        <div className="flex items-center text-[#4A6B82] mb-1.5 gap-1.5 opacity-90">
+        <div className="mb-1.5 flex items-center gap-1.5 text-text-path-meta opacity-90">
           <Image
             src="/calendar.svg"
             alt="Calendar"
@@ -20,20 +20,20 @@ const Pathcard = ({ title, image, description, duration }: pathCardProps) => {
             height={85}
             className="w-3.5 h-3.5"
           />
-          <span className="text-[11px] font-bold tracking-wide">
+          <span className="text-xs font-bold tracking-wide">
             {duration}
           </span>
         </div>
-        <h3 className="font-bold text-slate-800 text-[15px] mb-1.5 leading-tight tracking-[0.01em]">
+        <h3 className="font-bold text-slate-800 text-compact mb-1.5 leading-tight tracking-[0.01em]">
           {title}
         </h3>
-        <p className="text-[11px] text-slate-500 leading-[1.3] pr-2 opacity-90">
+        <p className="text-xs text-slate-500 leading-[1.3] pr-2 opacity-90">
           {description}
         </p>
       </div>
 
       {/* Right Thumbnail */}
-      <div className="w-[86px] h-[86px] shrink-0 bg-[rgba(232, 232, 232, 1) rounded-lg flex items-center justify-center overflow-hidden transform group-hover:scale-[1.02] transition-transform">
+      <div className="flex h-[86px] w-[86px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-thumbnail transition-transform group-hover:scale-[1.02]">
         <Image
           src={image}
           alt={title}

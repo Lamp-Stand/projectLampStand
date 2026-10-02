@@ -6,6 +6,7 @@ import ConfirmationModal from "@/components/ui/ConfirmationModal";
 import { ArrowLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import AppPage from "@/components/layout/AppPage";
 
 const ManagePasswordPage = () => {
   const router = useRouter();
@@ -29,12 +30,12 @@ const ManagePasswordPage = () => {
   };
 
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#F5F5F5] text-slate-800 pb-24 relative font-sans">
+    <AppPage backgroundClassName="bg-page-muted" className="pb-24">
       {/* Header */}
       <header className="flex items-center px-6 pt-12 pb-4">
         <button
           onClick={() => router.back()}
-          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
+          className="text-primary-active mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
         >
           <ArrowLeft className="w-8 h-8" />
         </button>
@@ -42,10 +43,10 @@ const ManagePasswordPage = () => {
 
       {/* Title */}
       <div className="px-6 mt-4 mb-8">
-        <h1 className="text-[22px] font-semibold text-[#2A5975]">
+        <h1 className="text-section font-semibold text-primary-deep">
           Manage Password
         </h1>
-        <p className="text-[15px] text-[#535353] mt-1">Manage your account password</p>
+        <p className="text-compact text-text-body mt-1">Manage your account password</p>
         <p className="text-xs text-amber-600 mt-2 bg-amber-50 p-2.5 rounded-lg border border-amber-100 leading-normal">
           Note: Lampstand uses secure passwordless email OTP verification for login. Passwords are simulated for testing.
         </p>
@@ -81,7 +82,7 @@ const ManagePasswordPage = () => {
             text="Save Changes"
             isDisabled={!isFormValid}
             onClick={handleSave}
-            className="w-full py-4 text-[16px]"
+            className="w-full py-4 text-md"
           />
         </div>
       </div>
@@ -94,7 +95,7 @@ const ManagePasswordPage = () => {
         onCancel={() => setShowSaveModal(false)}
         idPrefix="manage-password"
       />
-    </div>
+    </AppPage>
   );
 };
 

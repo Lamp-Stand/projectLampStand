@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import AppPage from "@/components/layout/AppPage";
 
 const PersonalInformationPage = () => {
   const router = useRouter();
@@ -51,12 +52,12 @@ const PersonalInformationPage = () => {
   };
 
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen bg-[#F5F5F5] text-slate-800 pb-24 relative font-sans">
+    <AppPage backgroundClassName="bg-page-muted" className="pb-24">
       {/* Header */}
       <header className="flex items-center px-6 pt-12 pb-4">
         <button
           onClick={() => router.back()}
-          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
+          className="text-primary-active mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
         >
           <ArrowLeft className="w-8 h-8" />
         </button>
@@ -64,10 +65,10 @@ const PersonalInformationPage = () => {
 
       {/* Title */}
       <div className="px-6 mt-4 mb-8">
-        <h1 className="text-[22px] font-semibold text-[#2A5975]">
+        <h1 className="text-section font-semibold text-primary-deep">
           Personal Information
         </h1>
-        <p className="text-[15px] text-[#535353] mt-1">Edit your personal details</p>
+        <p className="text-compact text-text-body mt-1">Edit your personal details</p>
       </div>
 
       {/* Form */}
@@ -99,7 +100,7 @@ const PersonalInformationPage = () => {
             text={isSaving ? "Saving..." : "Save Changes"}
             isDisabled={!firstName || !lastName || !phone || isSaving}
             onClick={handleSave}
-            className="w-full py-4 text-[16px]"
+            className="w-full py-4 text-md"
           />
         </div>
       </div>
@@ -112,9 +113,8 @@ const PersonalInformationPage = () => {
         onCancel={() => setShowSaveModal(false)}
         idPrefix="save-changes"
       />
-    </div>
+    </AppPage>
   );
 };
 
 export default PersonalInformationPage;
-
