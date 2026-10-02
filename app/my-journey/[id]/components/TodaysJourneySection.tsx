@@ -54,7 +54,7 @@ export default function TodaysJourneySection({
           </Link>
         </div>
 
-        <div className="w-full mb-[18px]">
+        <div className="w-full mb-[28px]">
           <Image
             src={content.thumbnailSrc}
             alt={content.title}
