@@ -33,13 +33,9 @@ export function Toast({
   return (
     <div className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-[60px] pointer-events-none">
       <div
-        className="rounded-[4px] px-[16px] py-[8px] animate-toast-slide"
-        style={{ backgroundColor: "#E8ECEF" }}
+        className="animate-toast-slide rounded-xs bg-surface-toast px-6 py-[8px]"
       >
-        <span
-          className="font-sans text-[12px] font-normal leading-[16px] whitespace-nowrap"
-          style={{ color: "#184159" }}
-        >
+        <span className="font-sans text-sm font-normal leading-snug whitespace-nowrap text-primary-ink">
           {message}
         </span>
       </div>

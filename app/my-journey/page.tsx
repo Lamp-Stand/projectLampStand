@@ -6,6 +6,7 @@ import Image from "next/image";
 // When you connect to the backend, replace `mockPaths` with your API fetch.
 
 import { JourneyPath, mockPaths } from "./mockData";
+import JourneyPage from "@/components/layout/JourneyPage";
 
 // ─── Calendar Icon ─────────────────────────────────────────────────────────────
 function CalendarIcon() {
@@ -23,14 +24,14 @@ function CalendarIcon() {
         width="18"
         height="17"
         rx="2"
-        stroke="#335E78"
+        stroke="var(--color-primary)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M16 2V6M8 2V6M3 10H21"
-        stroke="#335E78"
+        stroke="var(--color-primary)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -44,8 +45,8 @@ function PathCard({ path }: { path: JourneyPath }) {
   return (
     <Link
       href={`/my-journey/${path.id}`}
-      className="flex items-stretch w-full rounded-[8px] overflow-hidden border"
-      style={{ borderColor: "#E8E8E8" }}
+      className="flex items-stretch w-full rounded-md overflow-hidden border"
+      style={{ borderColor: "var(--color-border-card)" }}
     >
       {/* Text content */}
       <div className="flex-1 px-[13px] py-[9px] flex flex-col justify-between min-h-[103px]">
@@ -53,8 +54,8 @@ function PathCard({ path }: { path: JourneyPath }) {
         <div className="flex items-center gap-[3px]">
           <CalendarIcon />
           <span
-            className="font-sans text-[11px] font-medium leading-[15px]"
-            style={{ color: "#335E78" }}
+            className="font-sans text-xs font-medium leading-compact"
+            style={{ color: "var(--color-primary)" }}
           >
             {path.durationDays} days
           </span>
@@ -62,16 +63,16 @@ function PathCard({ path }: { path: JourneyPath }) {
 
         {/* Title */}
         <p
-          className="font-sans text-[16px] font-semibold leading-[15px] mt-[24px]"
-          style={{ color: "#535353" }}
+          className="font-sans text-md font-semibold leading-xl mt-journey-section"
+          style={{ color: "var(--color-text-body)" }}
         >
           {path.title}
         </p>
 
         {/* Description */}
         <p
-          className="font-sans text-[11px] font-normal leading-[15px] mt-[8px]"
-          style={{ color: "#535353", maxWidth: "205px" }}
+          className="font-sans text-xs font-normal leading-compact mt-[8px]"
+          style={{ color: "var(--color-text-body)", maxWidth: "250px" }}
         >
           {path.description}
         </p>
@@ -79,8 +80,11 @@ function PathCard({ path }: { path: JourneyPath }) {
 
       {/* Thumbnail */}
       <div
-        className="relative shrink-0 w-[85px] rounded-[4px] overflow-hidden m-[9px]"
-        style={{ backgroundColor: "#1E1E1E", minHeight: "85px" }}
+        className="relative shrink-0 w-[85px] rounded-xs overflow-hidden m-[9px]"
+        style={{
+          backgroundColor: "var(--color-surface-dark)",
+          minHeight: "85px",
+        }}
       >
         <Image
           src={path.thumbnailSrc}
@@ -96,23 +100,21 @@ function PathCard({ path }: { path: JourneyPath }) {
 // ─── Empty State ───────────────────────────────────────────────────────────────
 function EmptyState() {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center px-[21px]">
+    <div className="flex-1 flex flex-col items-center justify-center text-center px-9">
       <h1
-        className="font-sans text-[20px] font-semibold leading-[22px] mb-[8px]"
-        style={{ color: "#184159" }}
+        className="font-sans text-lg font-semibold leading-loose mb-[8px]"
+        style={{ color: "var(--color-primary-ink)" }}
       >
         No path selected
       </h1>
-      <p
-        className="font-sans text-[12px] font-normal leading-[18px] text-text-body mb-[78px]"
-      >
+      <p className="font-sans text-sm font-normal leading-normal text-text-body mb-[78px]">
         Sorry you do not have an active path selected.
       </p>
       <Link
         href="/paths"
-        className="w-[275px] h-[42px] rounded-[8px] bg-primary flex items-center justify-center"
+        className="w-[275px] h-journey-button rounded-md bg-primary flex items-center justify-center"
       >
-        <span className="font-sans text-[14px] font-medium leading-[22px] text-white">
+        <span className="font-sans text-base font-medium leading-loose text-white">
           Go to Paths
         </span>
       </Link>
@@ -125,19 +127,19 @@ export default function MyJourneyPage() {
   const hasPaths = mockPaths.length > 0;
 
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <JourneyPage>
       {hasPaths ? (
-        <div className="flex-1 px-[21px] pt-[24px] pb-[20px]">
+        <div className="flex-1 px-9 pt-journey-section pb-[20px]">
           {/* Page heading */}
           <h1
-            className="font-sans text-[20px] font-semibold leading-[26px] mb-[20px]"
-            style={{ color: "#184159" }}
+            className="font-sans text-lg font-semibold leading-[26px] mb-[20px]"
+            style={{ color: "var(--color-primary-ink)" }}
           >
             My Journey
           </h1>
 
           {/* Path list */}
-          <div className="flex flex-col gap-[12px]">
+          <div className="flex flex-col gap-5">
             {mockPaths.map((path) => (
               <PathCard key={path.id} path={path} />
             ))}
@@ -146,6 +148,6 @@ export default function MyJourneyPage() {
       ) : (
         <EmptyState />
       )}
-    </div>
+    </JourneyPage>
   );
 }

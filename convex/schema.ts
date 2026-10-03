@@ -33,6 +33,10 @@ export default defineSchema({
     // Reminders & Preferences
     studyTimePreference: v.optional(v.string()),
     contactPreference: v.optional(v.string()),
+    // Legacy onboarding field names retained so older local documents can
+    // still pass schema validation while they are migrated to the names above.
+    dailySessionTime: v.optional(v.string()),
+    contactMethod: v.optional(v.string()),
     timezone: v.optional(v.string()),
     lastReengagementSentAt: v.optional(v.number()),
   }).index("email", ["email"])

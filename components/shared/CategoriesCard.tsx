@@ -18,10 +18,10 @@ const CategoriesCard = ({
   amount,
 }: CategoriesCardProps) => {
   return (
-    <div className="mx-4 border border-[#E8E8E8] rounded-sm bg-white overflow-hidden transition-all hover:shadow-md">
+    <div className="mx-4 overflow-hidden rounded-sm border border-border-card bg-surface transition-all hover:shadow-md">
       <div className="p-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <div className="relative w-18 h-18 rounded-md overflow-hidden flex-shrink-0 bg-[#222]">
+          <div className="relative h-18 w-18 flex-shrink-0 overflow-hidden rounded-md bg-surface-thumbnail-dark">
             <Image
               src={image}
               alt={title}
@@ -31,10 +31,10 @@ const CategoriesCard = ({
           </div>
 
           <div className="flex flex-col">
-            <h2 className="font-bold text-[#1B3B5A] text-[18px] leading-tight">
+            <h2 className="text-card font-bold leading-tight text-text-journey-heading">
               {title}
             </h2>
-            <p className="text-slate-500 text-[14px] mt-1 font-medium">
+            <p className="text-slate-500 text-base mt-1 font-medium">
               {amount} formation paths
             </p>
           </div>
@@ -43,13 +43,13 @@ const CategoriesCard = ({
         <Link href={`/paths/${id}`}>
           <Button
             text="View paths"
-            className="px-5 py-2.5 h-fit text-[14px]  bg-[#305C76] border-none whitespace-nowrap rounded-sm shadow-sm active:scale-95 transition-transform"
+            className="h-fit whitespace-nowrap rounded-sm border-none bg-primary-active px-5 py-2.5 text-base shadow-sm transition-transform active:scale-95"
           />
         </Link>
       </div>
 
-      <div className="border-t border-[#E8E8E8]  py-2 px-6">
-        <p className="text-[11px]  text-[#1B3B5A] tracking-[0.08em] uppercase">
+      <div className="border-t border-border-card px-6 py-2">
+        <p className="text-xs uppercase tracking-[0.08em] text-text-journey-heading">
           {available
             ? "NOW AVAILABLE - START YOUR JOURNEY"
             : "COMING SOON - CHECK BACK LATER"}

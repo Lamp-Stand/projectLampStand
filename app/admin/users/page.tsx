@@ -66,15 +66,15 @@ export default function AdminUsersPage() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <UsersRound size={18} className="text-[#335E78]" aria-hidden="true" />
-            <span className="text-xs font-medium uppercase tracking-[0.14em] text-[#335E78]">
+            <UsersRound size={18} className="text-primary" aria-hidden="true" />
+            <span className="text-xs font-medium uppercase tracking-[0.14em] text-primary">
               Directory
             </span>
           </div>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#263D4A]">
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-text-admin-heading">
             Users
           </h1>
-          <p className="mt-2 text-sm text-[#6C7780]">
+          <p className="mt-2 text-sm text-text-admin-body">
             Review registered users and their latest activity.
           </p>
         </div>
@@ -83,20 +83,20 @@ export default function AdminUsersPage() {
           type="button"
           onClick={handleExport}
           disabled={isExporting}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#335E78] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#284C62] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
         >
           <Download size={16} aria-hidden="true" />
           {isExporting ? "Exporting..." : "Download CSV"}
         </button>
       </header>
 
-      <section className="overflow-hidden rounded-2xl border border-[#E5E9EC] bg-white shadow-[0_8px_24px_rgba(51,94,120,0.05)]">
-        <div className="flex flex-col gap-4 border-b border-[#EEF1F3] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <section className="overflow-hidden rounded-2xl border border-border-admin bg-surface shadow-card">
+        <div className="flex flex-col gap-4 border-b border-border-admin-subtle p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-[#335E78]">
+            <p className="text-sm font-semibold text-primary">
               {results.length.toLocaleString()} loaded users
             </p>
-            <p className="mt-1 text-xs text-[#8A959C]">
+            <p className="mt-1 text-xs text-text-admin-muted">
               Search filters users loaded so far.
             </p>
           </div>
@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
             <span className="sr-only">Search loaded users</span>
             <Search
               size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#8A959C]"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-admin-muted"
               aria-hidden="true"
             />
             <input
@@ -112,20 +112,20 @@ export default function AdminUsersPage() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Search name, email, or phone"
-              className="w-full rounded-xl border border-[#D8E1E6] bg-[#FAFCFD] py-2.5 pl-10 pr-3 text-sm text-[#464646] outline-none transition focus:border-[#335E78] focus:ring-2 focus:ring-[#E7F6FF]"
+              className="w-full rounded-xl border border-border-input bg-surface-subtle py-2.5 pl-10 pr-3 text-sm text-text-dark outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-light"
             />
           </label>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-[#EEF1F3] bg-[#FAFCFD] text-xs uppercase tracking-[0.08em] text-[#8A959C]">
+            <thead className="border-b border-border-admin-subtle bg-surface-subtle text-xs uppercase tracking-[0.08em] text-text-admin-muted">
               <tr>
                 <th scope="col" className="px-5 py-4">
                   <button
                     type="button"
                     onClick={() => setSortAscending((value) => !value)}
-                    className="inline-flex items-center gap-2 font-medium hover:text-[#335E78]"
+                    className="inline-flex items-center gap-2 font-medium hover:text-primary"
                   >
                     Name
                     <ArrowUpDown size={14} aria-hidden="true" />
@@ -136,13 +136,13 @@ export default function AdminUsersPage() {
                 <th scope="col" className="px-5 py-4 font-medium">Last activity</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEF1F3]">
+            <tbody className="divide-y divide-border-admin-subtle">
               {sortedUsers.map((user) => (
-                <tr key={user.userId} className="transition-colors hover:bg-[#FAFCFD]">
-                  <td className="px-5 py-4 font-medium text-[#354E5C]">{user.name}</td>
-                  <td className="px-5 py-4 text-[#6C7780]">{user.email}</td>
-                  <td className="px-5 py-4 text-[#6C7780]">{user.phoneNumber}</td>
-                  <td className="px-5 py-4 text-[#6C7780]">{user.lastSession}</td>
+                <tr key={user.userId} className="transition-colors hover:bg-surface-subtle">
+                  <td className="px-5 py-4 font-medium text-text-admin-strong">{user.name}</td>
+                  <td className="px-5 py-4 text-text-admin-body">{user.email}</td>
+                  <td className="px-5 py-4 text-text-admin-body">{user.phoneNumber}</td>
+                  <td className="px-5 py-4 text-text-admin-body">{user.lastSession}</td>
                 </tr>
               ))}
             </tbody>
@@ -150,27 +150,27 @@ export default function AdminUsersPage() {
         </div>
 
         {isLoadingFirstPage ? (
-          <div className="flex min-h-44 items-center justify-center text-sm text-[#8A959C]">
+          <div className="flex min-h-44 items-center justify-center text-sm text-text-admin-muted">
             Loading users...
           </div>
         ) : sortedUsers.length === 0 ? (
-          <div className="flex min-h-44 items-center justify-center px-5 text-center text-sm text-[#8A959C]">
+          <div className="flex min-h-44 items-center justify-center px-5 text-center text-sm text-text-admin-muted">
             No users match your search.
           </div>
         ) : null}
 
-        <div className="flex items-center justify-center border-t border-[#EEF1F3] p-5">
+        <div className="flex items-center justify-center border-t border-border-admin-subtle p-5">
           {canLoadMore || isLoadingMore ? (
             <button
               type="button"
               onClick={() => loadMore(PAGE_SIZE)}
               disabled={isLoadingMore}
-              className="rounded-xl bg-[#335E78] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#284C62] disabled:cursor-wait disabled:opacity-60"
+              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60"
             >
               {isLoadingMore ? "Loading more..." : "Load more users"}
             </button>
           ) : (
-            <p className="text-xs text-[#8A959C]">
+            <p className="text-xs text-text-admin-muted">
               {results.length ? "All loaded users are shown." : "No users available."}
             </p>
           )}

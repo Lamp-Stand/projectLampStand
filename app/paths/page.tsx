@@ -3,29 +3,30 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import CategoriesCard from "@/components/shared/CategoriesCard";
 import { CATEGORIES } from "@/lib/constants";
+import AppPage from "@/components/layout/AppPage";
 
 const Paths = () => {
   return (
-    <div className="w-full max-w-screen-md mx-auto min-h-screen text-slate-800 pb-24 relative overflow-x-hidden font-sans sm:border-slate-200">
+    <AppPage className="pb-24 sm:border-slate-200">
       {/* Header */}
       <header className="flex items-center px-6 pt-12 pb-4">
         <Link
           href="/"
-          className="text-[#305C76] mr-4 hover:scale-105 active:scale-95 transition-transform flex-shrink-0"
+          className="mr-4 flex-shrink-0 text-primary-active transition-transform hover:scale-105 active:scale-95"
         >
           <ArrowLeft className="w-8 h-8 stroke-[2.5]" />
         </Link>
-        <h1 className="text-xl font-semibold text-[#2A5975] flex-1 text-center pr-10">
+        <h1 className="flex-1 pr-10 text-center text-xl font-semibold text-primary-deep">
           Formation Paths
         </h1>
       </header>
 
       {/* Subtitle */}
       <div className="px-6 mb-5">
-        <h2 className="text-[#2A5975] font-semibold text-[20px] mb-5 mt-7   leading-tight">
+        <h2 className="mt-7 mb-5 text-lg font-semibold leading-tight text-primary-deep">
           Available Categories
         </h2>
-        <p className="text-[13px] text-slate-500 leading-snug pr-8 tracking-[0.01em]">
+        <p className="text-caption text-slate-500 leading-snug pr-8 tracking-[0.01em]">
           Start your journey by exploring themes around life and purpose.
         </p>
       </div>
@@ -43,7 +44,7 @@ const Paths = () => {
         ))}
       </div>
       <BottomNav activeTab="paths" />
-    </div>
+    </AppPage>
   );
 };
 

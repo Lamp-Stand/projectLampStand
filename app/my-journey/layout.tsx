@@ -12,7 +12,7 @@ export default function MyJourneyLayout({
   const hideBottomNav = pathname?.endsWith("/session") || pathname?.endsWith("/feedback");
 
   return (
-    <div className="w-full max-w-[768px] mx-auto">
+    <div className="mx-auto w-full max-w-app">
       {children}
       {!hideBottomNav && <BottomNav activeTab="journey" />}
     </div>

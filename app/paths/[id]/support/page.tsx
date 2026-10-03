@@ -206,7 +206,7 @@ export default function SupportPage() {
       <header className="mb-6">
         <div
           onClick={() => router.back()}
-          className="text-[#305C76] hover:scale-105 active:scale-95 transition-transform flex-shrink-0 cursor-pointer inline-block"
+          className="text-primary-active hover:scale-105 active:scale-95 transition-transform flex-shrink-0 cursor-pointer inline-block"
         >
           <ArrowLeft className="w-6 h-6 stroke-[2.5]" />
         </div>
@@ -216,12 +216,12 @@ export default function SupportPage() {
       <div className="mb-8">
         <div className="flex items-center gap-1.5 mb-2.5">
           <Image src="/support-logo.svg" width={12} height={12} alt="Support Logo" />
-          <span className="text-[11px] font-bold tracking-[0.1em] text-[#92ADBE] uppercase">SUPPORT</span>
+          <span className="text-xs font-bold tracking-[0.1em] text-primary-muted uppercase">SUPPORT</span>
         </div>
-        <h1 className="text-[26px] font-bold text-[#1E3F57] mb-3 leading-tight">
+        <h1 className="text-display-large font-bold text-text-support-heading mb-3 leading-tight">
           Support the Mission
         </h1>
-        <p className="text-[13.5px] text-[#5A7181] leading-relaxed">
+        <p className="text-caption-wide text-text-support leading-relaxed">
           Lampstand is free right now because we believe formation should be accessible to every believer. We&apos;re a small team building something we believe matters deeply. If this journey has been meaningful to you, consider supporting what we&apos;re building.
         </p>
       </div>
@@ -232,7 +232,7 @@ export default function SupportPage() {
         <select
           value={currency}
           onChange={(e) => handleCurrencyChange(e.target.value)}
-          className="bg-white border border-slate-200 rounded-md px-3 py-1.5 text-xs font-bold text-[#335E78] focus:outline-none"
+          className="bg-white border border-slate-200 rounded-md px-3 py-1.5 text-xs font-bold text-primary focus:outline-none"
         >
           <option value="USD">USD ($)</option>
           <option value="NGN">NGN (₦)</option>
@@ -248,7 +248,7 @@ export default function SupportPage() {
         {/* 1.) One-Time Gift */}
         <div className="space-y-4">
           <div>
-            <h3 className="font-bold text-[16px] text-[#335E78]">1.) One-Time Gift</h3>
+            <h3 className="font-bold text-md text-primary">1.) One-Time Gift</h3>
             <p className="text-xs text-slate-500 mt-0.5">A simple way to support the mission</p>
           </div>
 
@@ -265,7 +265,7 @@ export default function SupportPage() {
                   }}
                   className={`py-3.5 rounded-md font-semibold border text-sm transition-all duration-200 ${
                     isSelected
-                      ? "border-[#335E78] bg-[#EEF4F8] text-[#335E78]"
+                      ? "border-primary bg-primary-pale text-primary"
                       : "border-slate-200 hover:bg-slate-50 text-slate-600 bg-white"
                   }`}
                 >
@@ -277,7 +277,7 @@ export default function SupportPage() {
 
           {/* Custom Input */}
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-[#5A7181]">
+            <label className="block text-sm font-semibold text-text-support">
               Give Another Amount ({currency === "NGN" ? "₦" : "$"})
             </label>
             <input
@@ -288,14 +288,14 @@ export default function SupportPage() {
                 setCustomOneTimeAmount(e.target.value);
                 setSelectedOneTimePreset(null);
               }}
-              className="w-full bg-white border border-slate-200 rounded-md px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-[#335E78] transition-colors placeholder:text-slate-400"
+              className="w-full bg-white border border-slate-200 rounded-md px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-primary transition-colors placeholder:text-slate-400"
             />
           </div>
 
           <button
             onClick={handleOneTimeSubmit}
             disabled={isOneTimeInitializing}
-            className="w-full bg-[#335E78] hover:bg-[#2C526A] text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
+            className="w-full bg-primary hover:bg-primary-action-hover text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
           >
             {isOneTimeInitializing ? "Preparing..." : getOneTimeButtonLabel()}
           </button>
@@ -304,12 +304,12 @@ export default function SupportPage() {
         {/* 2.) Monthly Support */}
         <div className="space-y-4">
           <div>
-            <h3 className="font-bold text-[16px] text-[#335E78]">2.) Monthly Support</h3>
+            <h3 className="font-bold text-md text-primary">2.) Monthly Support</h3>
             <p className="text-xs text-slate-500 mt-0.5">Help us build and maintain the vision.</p>
           </div>
 
           {currency !== "USD" && currency !== "NGN" && (
-            <p className="text-[11px] text-slate-500 italic bg-slate-50 p-2.5 rounded border border-slate-100">
+            <p className="text-xs text-slate-500 italic bg-slate-50 p-2.5 rounded border border-slate-100">
               * Note: Recurring monthly support is billed in USD and automatically converted by your bank.
             </p>
           )}
@@ -338,12 +338,12 @@ export default function SupportPage() {
                   }}
                   className={`py-3 px-1.5 rounded-md border flex flex-col items-center justify-center transition-all duration-200 ${
                     isSelected
-                      ? "border-[#335E78] bg-[#EEF4F8] text-[#335E78]"
+                      ? "border-primary bg-primary-pale text-primary"
                       : "border-slate-200 hover:bg-slate-50 text-slate-600 bg-white"
                   }`}
                 >
                   <span className="font-bold text-sm">{tier.label}</span>
-                  <span className="text-[8px] font-bold text-slate-400 mt-0.5 tracking-wider uppercase">
+                  <span className="text-micro font-bold text-slate-400 mt-0.5 tracking-wider uppercase">
                     {tier.sub}
                   </span>
                 </button>
@@ -353,7 +353,7 @@ export default function SupportPage() {
 
           {/* Custom Input */}
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-[#5A7181]">
+            <label className="block text-sm font-semibold text-text-support">
               Give Another Amount ({currency === "NGN" ? "₦" : "$"})
             </label>
             <input
@@ -364,10 +364,10 @@ export default function SupportPage() {
                 setCustomMonthlyAmount(e.target.value);
                 setSelectedMonthlyTier(null);
               }}
-              className="w-full bg-white border border-slate-200 rounded-md px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-[#335E78] transition-colors placeholder:text-slate-400"
+              className="w-full bg-white border border-slate-200 rounded-md px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-primary transition-colors placeholder:text-slate-400"
             />
             {customMonthlyAmount && (
-              <p className="text-[10px] text-amber-600 font-medium">
+              <p className="text-2xs text-amber-600 font-medium">
                 Note: Custom monthly amounts will be redirected to our suggested {currency === "NGN" ? "₦5,000" : "$7"} plan. For specific values, please select a preset tier above.
               </p>
             )}
@@ -382,7 +382,7 @@ export default function SupportPage() {
               }
             }}
             disabled={isMonthlyInitializing}
-            className="w-full bg-[#335E78] hover:bg-[#2C526A] text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
+            className="w-full bg-primary hover:bg-primary-action-hover text-white font-semibold py-3.5 rounded-md transition-colors disabled:opacity-50 text-sm"
           >
             {isMonthlyInitializing ? "Preparing..." : getMonthlyButtonLabel()}
           </button>
@@ -390,13 +390,13 @@ export default function SupportPage() {
 
         {/* Footer Disclaimer & Maybe Later */}
         <div className="pt-4 space-y-4">
-          <p className="text-[12px] text-[#5A7181] leading-normal text-left">
+          <p className="text-sm text-text-support leading-normal text-left">
             ** No pressure. Every amount helps. You can also skip and come back to this anytime.
           </p>
 
           <button
             onClick={handleMaybeLater}
-            className="w-full border border-[#335E78] text-[#335E78] hover:bg-slate-50 py-3.5 rounded-md transition-colors text-sm bg-white text-center"
+            className="w-full border border-primary text-primary hover:bg-slate-50 py-3.5 rounded-md transition-colors text-sm bg-white text-center"
           >
             Maybe Later
           </button>

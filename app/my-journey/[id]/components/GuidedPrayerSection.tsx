@@ -79,12 +79,12 @@ export default function GuidedPrayerSection({
       />
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-[20px] pt-[24px] pb-[100px] hide-scrollbar">
+      <div className="flex-1 overflow-y-auto px-8 pt-journey-section pb-journey-footer hide-scrollbar">
         {/* Back button */}
-        <div className="mb-[24px]">
+        <div className="mb-journey-section">
           <Link
             href={`/my-journey/${id}`}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px] cursor-pointer"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card cursor-pointer"
           >
             <svg
               width="24"
@@ -95,7 +95,7 @@ export default function GuidedPrayerSection({
             >
               <path
                 d="M20 12H4M4 12L10 6M4 12L10 18"
-                stroke="#335E78"
+                stroke="var(--color-primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -105,7 +105,7 @@ export default function GuidedPrayerSection({
         </div>
 
         {/* Section label */}
-        <div className="flex items-center gap-[4px] mb-[5px]">
+        <div className="flex items-center gap-1 mb-[5px]">
           <Image
             src="/icons/ph_read-cv-logo-bold.svg"
             alt="Guided Prayer"
@@ -114,8 +114,8 @@ export default function GuidedPrayerSection({
             priority
           />
           <span
-            className="font-sans text-[11px] font-semibold leading-[14px] uppercase"
-            style={{ color: "#92ADBE" }}
+            className="font-sans text-xs font-semibold leading-tight uppercase"
+            style={{ color: "var(--color-primary-muted)" }}
           >
             GUIDED PRAYER
           </span>
@@ -123,21 +123,21 @@ export default function GuidedPrayerSection({
 
         {/* Title */}
         <h1
-          className="font-sans text-[20px] font-semibold leading-[26px] mb-[24px]"
-          style={{ color: "#184159" }}
+          className="font-sans text-lg font-semibold leading-[26px] mb-journey-section"
+          style={{ color: "var(--color-primary-ink)" }}
         >
           {content.title}
         </h1>
 
         {/* Prayer content box */}
         <div
-          className="rounded-[4px] border-l-[3px] px-[10px] py-[16px] overflow-hidden"
+          className="rounded-xs border-l-[3px] px-[10px] py-[16px] overflow-hidden"
           style={{
-            borderLeftColor: "#335E78",
-            backgroundColor: "rgba(51, 94, 120, 0.1)",
+            borderLeftColor: "var(--color-primary)",
+            backgroundColor: "var(--color-primary-subtle)",
           }}
         >
-          <div className="flex items-center gap-[4px] mb-[8px]">
+          <div className="flex items-center gap-1 mb-[8px]">
             <Image
               src="/icons/mdi_stars.svg"
               alt="Guided Prayer"
@@ -146,15 +146,15 @@ export default function GuidedPrayerSection({
               priority
             />
             <span
-              className="font-sans text-[11px] font-medium italic leading-[15px]"
-              style={{ color: "#335E78" }}
+              className="font-sans text-xs font-medium italic leading-compact"
+              style={{ color: "var(--color-primary)" }}
             >
               Guided Prayer
             </span>
           </div>
           <p
-            className="font-sans text-[12px] font-normal leading-[16px]"
-            style={{ color: "#535353" }}
+            className="font-sans text-base font-regular text-justify "
+            style={{ color: "var(--color-text-body)", lineHeight: "32px" }}
           >
             {content.prayerText}
           </p>
@@ -162,13 +162,13 @@ export default function GuidedPrayerSection({
       </div>
 
       {/* Fixed Footer */}
-      <div className="px-[20px] py-[23px] bg-background border-t border-slate-100 flex flex-col gap-[20px]">
+      <div className="px-8 py-[23px] bg-background border-t border-slate-100 flex flex-col gap-[20px]">
         {/* Navigation row: left arrow + dots */}
         <div className="flex items-center justify-between">
           {/* Left Arrow */}
           <button
             onClick={() => scrollToSection(3)}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px] cursor-pointer"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card cursor-pointer"
           >
             <svg
               width="24"
@@ -179,7 +179,7 @@ export default function GuidedPrayerSection({
             >
               <path
                 d="M20 12H4M4 12L10 6M4 12L10 18"
-                stroke="#335E78"
+                stroke="var(--color-primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -188,46 +188,46 @@ export default function GuidedPrayerSection({
           </button>
 
           {/* Dots — 5 dots, 5th active */}
-          <div className="flex items-center gap-[6px]">
+          <div className="flex items-center gap-1h">
             <button
               onClick={() => scrollToSection(0)}
               aria-label="Go to Today's Journey"
             >
-              <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
+              <div className="w-4 h-4 rounded-full bg-neutral" />
             </button>
             <button
               onClick={() => scrollToSection(1)}
               aria-label="Go to Context"
             >
-              <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
+              <div className="w-4 h-4 rounded-full bg-neutral" />
             </button>
             <button
               onClick={() => scrollToSection(2)}
               aria-label="Go to Insight"
             >
-              <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
+              <div className="w-4 h-4 rounded-full bg-neutral" />
             </button>
             <button
               onClick={() => scrollToSection(3)}
               aria-label="Go to Personal Application"
             >
-              <div className="w-[10px] h-[10px] rounded-full bg-[#B3B3B3]" />
+              <div className="w-4 h-4 rounded-full bg-neutral" />
             </button>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#335E78]" />
+            <div className="w-4 h-4 rounded-full bg-primary" />
           </div>
 
           {/* Spacer to balance the left arrow */}
-          <div className="w-[30px]" />
+          <div className="w-journey-control" />
         </div>
 
         {/* Complete Session button */}
         <button
           onClick={handleComplete}
           disabled={isCompleting}
-          className="w-full h-[42px] rounded-[8px] flex items-center justify-center disabled:opacity-50"
-          style={{ backgroundColor: "#335E78" }}
+          className="w-full h-journey-button rounded-md flex items-center justify-center disabled:opacity-50"
+          style={{ backgroundColor: "var(--color-primary)" }}
         >
-          <span className="font-sans text-[14px] font-medium leading-[22px] text-white">
+          <span className="font-sans text-base font-medium leading-loose text-white">
             {isCompleting ? "Completing..." : "Complete Session"}
           </span>
         </button>
