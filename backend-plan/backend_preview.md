@@ -201,3 +201,4 @@ If you are an AI coding agent or a human developer working on this backend, abid
 3. **Immutability for Events:** `userSessionCompletions`, `sessionPulses`, and `pathDebriefs` are written once and never updated. They are event logs.
 4. **No Floats for Currency:** All donation amounts must be handled as integers (`amountMinor`) representing cents (USD) or kobo (NGN).
 5. **No plain-text passwords:** Always use `bcrypt` for email/password sign-ups. Google/Apple OAuth users will not have passwords stored.
+ 
