@@ -186,6 +186,13 @@ const OnboardingPage = () => {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [countryCode, setCountryCode] = useState("");
   const [selectedCountry, setSelectedCountry] = useState("NG");
+
+  // Build list of supported countries for phone input
+  const countryList = getCountries().map((code) => ({
+    code,
+    callingCode: getCountryCallingCode(code),
+  }));
+
   const [selectedSeason, setSelectedSeason] = useState<string | null>(null);
   const [dailySessionTime, setDailySessionTime] = useState<string | null>("early_morning");
   const [contactMethod, setContactMethod] = useState<string | null>("email");
@@ -212,12 +219,23 @@ const OnboardingPage = () => {
       router.replace("/");
       return;
     }
-    // Pre-fill profile fields if they were already saved
-    if (me.firstName) setFirstName(me.firstName);
+    // Pre-fill profile fields if they were already saved or provided by Google
+    if (me.firstName) {
+      setFirstName(me.firstName);
+    } else if (me.name) {
+      const parts = me.name.trim().split(" ");
+      setFirstName(parts[0] || "");
+      if (parts.length > 1) setLastName(parts.slice(1).join(" "));
+    }
+
     if (me.lastName) setLastName(me.lastName);
     if (me.phoneNumber) setPhoneNumber(me.phoneNumber);
     // Start at profile if name isn't set, otherwise skip to onboarding
-    setStep(me.firstName && me.lastName ? "onboarding" : "profile");
+    setStep(
+      (me.firstName || me.name) && (me.lastName || (me.name && me.name.trim().includes(" ")))
+        ? "onboarding"
+        : "profile"
+    );
   }, [me, router]);
 
   // Keep `countryCode` in sync with selected country
@@ -372,12 +390,36 @@ const OnboardingPage = () => {
               />
             </div>
 
-            <div className="border border-gray-200 rounded-lg flex items-center h-13 focus-within:border-primary">
-              <div className="flex items-center px-3 border-r border-gray-200">
-                <div className="w-6 h-4 mr-2">
-                  <Flag countryCode={selectedCountry || "NG"} />
+            <div>
+              <label className="block text-text-body font-semibold mb-1.5">
+                Phone Number (Optional)
+              </label>
+              <div className="border border-gray-200 rounded-lg flex items-center h-13 focus-within:border-primary">
+                <div className="flex items-center px-3 border-r border-gray-200">
+                  <div className="w-6 h-4 mr-2">
+                    <Flag countryCode={selectedCountry || "NG"} />
+                  </div>
+                  <select
+                    value={selectedCountry}
+                    onChange={(e) => setSelectedCountry(e.target.value as CountryCode)}
+                    className="bg-transparent text-sm text-text-body focus:outline-none cursor-pointer"
+                  >
+                    {countryList.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} (+{c.callingCode})
+                      </option>
+                    ))}
+                  </select>
                 </div>
-
+                <input
+                  type="tel"
+                  placeholder="801 234 5678"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  className="w-full px-3 py-2 text-text-body placeholder-gray-400 focus:outline-none bg-transparent"
+                />
+              </div>
+            </div>
 
             {error && <p className="text-red-500 text-sm">{error}</p>}
 

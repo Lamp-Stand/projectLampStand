@@ -28,6 +28,7 @@ export default convexAuthNextjsMiddleware(
     return;
   },
   {
+    convexUrl: process.env.NEXT_PUBLIC_CONVEX_URL,
     // Keep sessions alive for 365 days
     cookieConfig: { maxAge: 60 * 60 * 24 * 365 },
     verbose: true,
