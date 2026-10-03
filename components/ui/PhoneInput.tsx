@@ -153,6 +153,7 @@ interface PhoneInputProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;
   className?: string;
+  containerClassName?: string;
   id?: string;
 }
 
@@ -161,20 +162,21 @@ const PhoneInput = ({
   onChange,
   placeholder = "+234 90 0000 000",
   className = "",
+  containerClassName = "mb-4",
   id = "phone-number",
 }: PhoneInputProps) => {
   const country = useMemo(() => detectCountry(value), [value]);
   const flag = country?.flag ?? DEFAULT_FLAG;
 
   return (
-    <div className="mb-4">
-      <label htmlFor={id} className="block font-medium mb-1">
+    <div className={containerClassName}>
+      <label htmlFor={id} className="mb-2 block text-base font-medium leading-relaxed text-text-body">
         Phone Number
       </label>
       <div className="relative">
         {/* Flag + chevron */}
         <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none select-none">
-          <span className="text-lg leading-none" aria-label={country?.name ?? "flag"}>
+          <span className="text-[15px] leading-none" aria-label={country?.name ?? "flag"}>
             {flag}
           </span>
           <svg
@@ -186,7 +188,7 @@ const PhoneInput = ({
           >
             <path
               d="M1 1L5 5L9 1"
-              stroke="#535353"
+              stroke="var(--color-text-body)"
               strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -200,7 +202,7 @@ const PhoneInput = ({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full h-12 pl-14 pr-4 border border-[#D8D8D8] rounded-md outline-none focus:ring-1 focus:ring-[#335E78] focus:border-[#335E78] transition-all bg-white text-slate-700 placeholder:text-slate-400 ${className}`}
+          className={`min-h-14 w-full rounded-md border border-border bg-surface py-3 pl-14 pr-4 text-base text-text-body outline-none transition-all placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary ${className}`}
         />
       </div>
     </div>

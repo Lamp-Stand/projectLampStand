@@ -7,7 +7,7 @@ import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation } from "convex/react";
-import { api } from "../../convex/_generated/api";
+import { api } from "@/convex/_generated/api";
 import Loader from "@/components/ui/loader";
 
 // Must match AUTH_DEV_BYPASS_CODE set in your Convex env.
@@ -219,10 +219,10 @@ const Page = () => {
           {currentStep === 1 && (
             <>
               <div>
-                <h1 className="text-2xl font-bold text-[#335E78] mt-10">
+                <h1 className="text-2xl font-bold text-primary mt-10">
                   Welcome to Lampstand!
                 </h1>
-                <p className="text-[#535353] text-lg">
+                <p className="text-text-body text-lg">
                   Your formation journey starts here.
                 </p>
               </div>
@@ -260,7 +260,7 @@ const Page = () => {
                   >
                     Dev Login (one click)
                   </button>
-                  <p className="text-[10px] text-amber-600 mt-1.5 text-center">
+                  <p className="text-2xs text-amber-600 mt-1.5 text-center">
                     Enter your email above · code auto-fills {DEV_BYPASS_CODE}
                   </p>
                 </div>
@@ -272,10 +272,10 @@ const Page = () => {
           {currentStep === 2 && (
             <>
               <div className="mt-8">
-                <h1 className="text-2xl font-bold text-[#335E78]">
+                <h1 className="text-2xl font-bold text-primary">
                   Verification Code
                 </h1>
-                <p className="text-[#535353] text-lg mt-2">
+                <p className="text-text-body text-lg mt-2">
                   Enter the 4-digit code we sent to {email || "your email"}
                 </p>
               </div>
@@ -287,7 +287,7 @@ const Page = () => {
                     ref={(el) => {
                       inputRefs.current[index] = el;
                     }}
-                    className="w-16 h-16 border-b-[3px] border-[#535353] bg-transparent text-center text-3xl font-bold text-[#335E78] outline-none focus:border-[#335E78] transition-colors"
+                    className="w-16 h-16 border-b-[3px] border-text-body bg-transparent text-center text-3xl font-bold text-primary outline-none focus:border-primary transition-colors"
                     type="text"
                     inputMode="numeric"
                     maxLength={1}
@@ -308,13 +308,13 @@ const Page = () => {
                 {resendCooldown > 0 ? (
                   <p className="text-slate-400 text-sm mt-1">
                     Resend available in{" "}
-                    <span className="font-bold text-[#335E78]">
+                    <span className="font-bold text-primary">
                       {resendCooldown}s
                     </span>
                   </p>
                 ) : (
                   <button
-                    className="text-[#335E78] cursor-pointer font-bold"
+                    className="text-primary cursor-pointer font-bold"
                     onClick={handleSendOTP}
                   >
                     Resend code

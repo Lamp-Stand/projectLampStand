@@ -15,6 +15,7 @@ export default defineSchema({
     image: v.optional(v.string()),
     name: v.optional(v.string()),
     isAnonymous: v.optional(v.boolean()),
+    role: v.optional(v.union(v.literal("user"), v.literal("admin"))),
 
     // Profile — collected on /onboarding step 1
     firstName: v.optional(v.string()),
@@ -28,7 +29,19 @@ export default defineSchema({
     spiritualSeason: v.optional(v.string()),
     // 2-letter country code, e.g. "NG", "US"
     region: v.optional(v.string()),
-  }).index("email", ["email"]),
+
+    // Reminders & Preferences
+    studyTimePreference: v.optional(v.string()),
+    contactPreference: v.optional(v.string()),
+    // Legacy onboarding field names retained so older local documents can
+    // still pass schema validation while they are migrated to the names above.
+    dailySessionTime: v.optional(v.string()),
+    contactMethod: v.optional(v.string()),
+    timezone: v.optional(v.string()),
+    lastReengagementSentAt: v.optional(v.number()),
+  }).index("email", ["email"])
+    .index("by_studyTimePreference", ["studyTimePreference"])
+    .index("by_role", ["role"]),
 
   // ── System 2: Formation Progression Engine ─────────────────────────────
 
@@ -81,7 +94,8 @@ export default defineSchema({
     startedAt: v.number(),
     completedAt: v.optional(v.number()),
   }).index("by_userId", ["userId"])
-    .index("by_userId_pathId", ["userId", "pathId"]),
+    .index("by_userId_pathId", ["userId", "pathId"])
+    .index("by_userId_startedAt", ["userId", "startedAt"]),
 
   // Immutable event log — written once when a session is completed
   userSessionCompletions: defineTable({
@@ -91,7 +105,9 @@ export default defineSchema({
     dayNumber: v.number(),
     completedAt: v.number(),
   }).index("by_userId", ["userId"])
-    .index("by_userId_sessionId", ["userId", "sessionId"]),
+    .index("by_userId_sessionId", ["userId", "sessionId"])
+    .index("by_userId_completedAt", ["userId", "completedAt"])
+    .index("by_completedAt", ["completedAt"]),
 
   // ── System 3: Session Feedback ─────────────────────────────────────────
 

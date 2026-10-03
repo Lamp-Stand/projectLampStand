@@ -11,6 +11,7 @@ const isProtectedRoute = createRouteMatcher([
   "/paths(.*)",
   "/my-journey(.*)",
   "/profile(.*)",
+  "/admin(.*)",
 ]);
 
 export default convexAuthNextjsMiddleware(
@@ -27,8 +28,8 @@ export default convexAuthNextjsMiddleware(
     return;
   },
   {
-    // Keep sessions alive for 30 days
-    cookieConfig: { maxAge: 60 * 60 * 24 * 30 },
+    // Keep sessions alive for 365 days
+    cookieConfig: { maxAge: 60 * 60 * 24 * 365 },
     verbose: true,
   },
 );

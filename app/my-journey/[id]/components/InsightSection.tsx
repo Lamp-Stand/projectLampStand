@@ -29,11 +29,11 @@ export default function InsightSection({
       className="min-w-full snap-start h-full flex flex-col overflow-hidden"
     >
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-[21px] pt-[24px] pb-[100px] hide-scrollbar">
-        <div className="mb-[24px]">
+      <div className="flex-1 overflow-y-auto px-9 pt-journey-section pb-journey-footer hide-scrollbar">
+        <div className="mb-journey-section">
           <Link
             href={`/my-journey/${id}`}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px] cursor-pointer"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card cursor-pointer"
           >
             <svg
               width="24"
@@ -44,7 +44,7 @@ export default function InsightSection({
             >
               <path
                 d="M20 12H4M4 12L10 6M4 12L10 18"
-                stroke="#335E78"
+                stroke="var(--color-primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -53,7 +53,7 @@ export default function InsightSection({
           </Link>
         </div>
 
-        <div className="flex items-center gap-[4px] mb-[5px]">
+        <div className="flex items-center gap-1 mb-[5px]">
           <Image
             src="/icons/ph_read-cv-logo-bold.svg"
             alt="Insight"
@@ -62,50 +62,45 @@ export default function InsightSection({
             priority
           />
           <span
-            className="font-sans text-[11px] font-semibold leading-[14px] tracking-[0.5px] uppercase"
-            style={{ color: "#92ADBE" }}
+            className="font-sans text-xs font-semibold leading-tight tracking-[0.5px] uppercase"
+            style={{ color: "var(--color-primary-muted)" }}
           >
             CHARACTER OF GOD INSIGHT
           </span>
         </div>
 
         <h1
-          className="font-sans text-[20px] font-semibold leading-[26px] mb-[20px]"
-          style={{ color: "#184159" }}
+          className="font-sans text-lg font-semibold leading-[26px] mb-[20px]"
+          style={{ color: "var(--color-primary-ink)" }}
         >
           {content.title}
         </h1>
 
         <div
-          className="rounded-[4px] border-l-[3px] px-[10px] py-[16px] mb-[24px] overflow-hidden"
+          className="rounded-xs border-l-[3px] px-[10px] py-[16px] mb-journey-section overflow-hidden"
           style={{
-            borderLeftColor: "#335E78",
-            backgroundColor: "rgba(51, 94, 120, 0.1)",
+            borderLeftColor: "var(--color-primary)",
+            backgroundColor: "var(--color-primary-subtle)",
           }}
         >
-          <div className="flex items-center gap-[4px] mb-[8px]">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="M11.99 2C6.47 2 2 6.48 2 12C2 17.52 6.47 22 11.99 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 11.99 2ZM16.23 18L12 15.45L7.77 18L8.89 13.19L5.16 9.96L10.08 9.54L12 5L13.92 9.53L18.84 9.95L15.11 13.18L16.23 18Z"
-                fill="#335E78"
-              />
-            </svg>
+          <div className="flex items-center gap-1 mb-[8px]">
+            <Image
+              src="/icons/mdi_stars.svg"
+              alt="Core Insight"
+              width={25}
+              height={25}
+              priority
+            />
             <span
-              className="font-sans text-[11px] font-medium italic leading-[15px]"
-              style={{ color: "#335E78" }}
+              className="font-sans text-xs font-medium italic leading-compact"
+              style={{ color: "var(--color-primary)" }}
             >
               Core Insight
             </span>
           </div>
           <h2
-            className="font-sans text-[20px] font-semibold leading-[26px]"
-            style={{ color: "#184159" }}
+            className="font-sans text-lg font-semibold leading-[26px]"
+            style={{ color: "var(--color-primary-ink)" }}
           >
             {content.coreInsight}
           </h2>
@@ -113,7 +108,11 @@ export default function InsightSection({
 
         <div className="flex flex-col gap-[18px]">
           {content.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="font-sans text-[12px] font-normal leading-[18px] text-text-body">
+            <p
+              key={idx}
+              className="font-sans text-base font-regular text-text-body text-justify"
+              style={{ lineHeight: "28px" }}
+            >
               {paragraph}
             </p>
           ))}
@@ -121,11 +120,11 @@ export default function InsightSection({
       </div>
 
       {/* Fixed Footer Navigation */}
-      <div className="px-[21px] py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
+      <div className="px-9 py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
         {/* Left Arrow */}
         <button
           onClick={() => scrollToSection(1)}
-          className="absolute left-[21px] w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
+          className="absolute left-[21px] w-journey-control h-journey-control flex items-center justify-center cursor-pointer"
         >
           <svg
             width="24"
@@ -136,7 +135,7 @@ export default function InsightSection({
           >
             <path
               d="M20 12H4M4 12L10 6M4 12L10 18"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -144,24 +143,36 @@ export default function InsightSection({
           </svg>
         </button>
 
-        {/* Dots Centered */}
-        <div className="flex items-center gap-[10px]">
-          <button onClick={() => scrollToSection(0)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+        {/* Dots Centered — 5 dots, 3rd active */}
+        <div className="flex items-center gap-1h">
+          <button
+            onClick={() => scrollToSection(0)}
+            aria-label="Go to Today's Journey"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(1)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <button onClick={() => scrollToSection(1)} aria-label="Go to Context">
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <div className="w-[10px] h-[10px] rounded-full bg-[#335E78]" />
-          <button onClick={() => scrollToSection(3)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <div className="w-4 h-4 rounded-full bg-primary" />
+          <button
+            onClick={() => scrollToSection(3)}
+            aria-label="Go to Personal Application"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
+          </button>
+          <button
+            onClick={() => scrollToSection(4)}
+            aria-label="Go to Guided Prayer"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
         </div>
 
         {/* Right Arrow */}
         <button
           onClick={() => scrollToSection(3)}
-          className="absolute right-[21px] w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
+          className="absolute right-[21px] w-journey-control h-journey-control flex items-center justify-center cursor-pointer"
         >
           <svg
             width="24"
@@ -172,7 +183,7 @@ export default function InsightSection({
           >
             <path
               d="M5 12H19M19 12L12 5M19 12L12 19"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

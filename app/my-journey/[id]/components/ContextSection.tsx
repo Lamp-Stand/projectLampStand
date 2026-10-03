@@ -30,11 +30,11 @@ export default function ContextSection({
       className="min-w-full snap-start h-full flex flex-col overflow-hidden"
     >
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-[21px] pt-[24px] pb-[100px] hide-scrollbar">
-        <div className="mb-[24px]">
+      <div className="flex-1 overflow-y-auto px-9 pt-journey-section pb-journey-footer hide-scrollbar">
+        <div className="mb-journey-section">
           <Link
             href={`/my-journey/${id}`}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px] cursor-pointer"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card cursor-pointer"
           >
             <svg
               width="24"
@@ -45,7 +45,7 @@ export default function ContextSection({
             >
               <path
                 d="M20 12H4M4 12L10 6M4 12L10 18"
-                stroke="#335E78"
+                stroke="var(--color-primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -54,7 +54,7 @@ export default function ContextSection({
           </Link>
         </div>
 
-        <div className="flex items-center gap-[4px] mb-[5px]">
+        <div className="flex items-center gap-1 mb-[5px]">
           <Image
             src="/icons/ph_read-cv-logo-bold.svg"
             alt="Context"
@@ -63,23 +63,27 @@ export default function ContextSection({
             priority
           />
           <span
-            className="font-sans text-[11px] font-semibold leading-[14px] tracking-[0.5px] uppercase"
-            style={{ color: "#92ADBE" }}
+            className="font-sans text-xs font-semibold leading-tight tracking-[0.5px] uppercase"
+            style={{ color: "var(--color-primary-muted)" }}
           >
             CONTEXT
           </span>
         </div>
 
         <h1
-          className="font-sans text-[20px] font-semibold leading-[26px] mb-[16px]"
-          style={{ color: "#184159" }}
+          className="font-sans text-lg font-semibold leading-[26px] mb-[16px]"
+          style={{ color: "var(--color-primary-ink)" }}
         >
           {content.title}
         </h1>
 
         <div className="flex flex-col gap-[18px]">
           {content.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="font-sans text-[12px] font-normal leading-[18px] text-text-body">
+            <p
+              key={idx}
+              className="font-sans text-base font-regular text-text-body text-justify"
+              style={{ lineHeight: "28px" }}
+            >
               {paragraph}
             </p>
           ))}
@@ -87,11 +91,11 @@ export default function ContextSection({
       </div>
 
       {/* Fixed Footer Navigation */}
-      <div className="px-[21px] py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
+      <div className="px-9 py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
         {/* Left Arrow */}
         <button
           onClick={() => scrollToSection(0)}
-          className="absolute left-[21px] w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
+          className="absolute left-[21px] w-journey-control h-journey-control flex items-center justify-center cursor-pointer"
         >
           <svg
             width="24"
@@ -102,7 +106,7 @@ export default function ContextSection({
           >
             <path
               d="M20 12H4M4 12L10 6M4 12L10 18"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -110,24 +114,36 @@ export default function ContextSection({
           </svg>
         </button>
 
-        {/* Dots Centered */}
-        <div className="flex items-center gap-[10px]">
-          <button onClick={() => scrollToSection(0)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+        {/* Dots Centered — 5 dots, 2nd active */}
+        <div className="flex items-center gap-1h">
+          <button
+            onClick={() => scrollToSection(0)}
+            aria-label="Go to Today's Journey"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <div className="w-[10px] h-[10px] rounded-full bg-[#335E78]" />
-          <button onClick={() => scrollToSection(2)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <div className="w-4 h-4 rounded-full bg-primary" />
+          <button onClick={() => scrollToSection(2)} aria-label="Go to Insight">
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(3)}>
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <button
+            onClick={() => scrollToSection(3)}
+            aria-label="Go to Personal Application"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
+          </button>
+          <button
+            onClick={() => scrollToSection(4)}
+            aria-label="Go to Guided Prayer"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
         </div>
 
         {/* Right Arrow */}
         <button
           onClick={() => scrollToSection(2)}
-          className="absolute right-[21px] w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
+          className="absolute right-[21px] w-journey-control h-journey-control flex items-center justify-center cursor-pointer"
         >
           <svg
             width="24"
@@ -138,7 +154,7 @@ export default function ContextSection({
           >
             <path
               d="M5 12H19M19 12L12 5M19 12L12 19"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

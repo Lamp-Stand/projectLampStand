@@ -30,11 +30,11 @@ export default function TodaysJourneySection({
       className="min-w-full snap-start h-full flex flex-col overflow-hidden"
     >
       {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto px-[21px] pt-[24px] pb-[100px] hide-scrollbar">
-        <div className="mb-[24px]">
+      <div className="flex-1 overflow-y-auto px-9 pt-journey-section pb-journey-footer hide-scrollbar">
+        <div className="mb-journey-section">
           <Link
             href={`/my-journey/${id}`}
-            className="w-[30px] h-[30px] flex items-center justify-center bg-surface rounded-[16px] cursor-pointer"
+            className="w-journey-control h-journey-control flex items-center justify-center bg-surface rounded-card cursor-pointer"
           >
             <svg
               width="24"
@@ -45,7 +45,7 @@ export default function TodaysJourneySection({
             >
               <path
                 d="M20 12H4M4 12L10 6M4 12L10 18"
-                stroke="#335E78"
+                stroke="var(--color-primary)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -54,7 +54,7 @@ export default function TodaysJourneySection({
           </Link>
         </div>
 
-        <div className="w-full mb-[18px]">
+        <div className="w-full mb-[28px]">
           <Image
             src={content.thumbnailSrc}
             alt={content.title}
@@ -65,7 +65,7 @@ export default function TodaysJourneySection({
           />
         </div>
 
-        <div className="flex items-center gap-[4px] mb-[5px]">
+        <div className="flex items-center gap-1 mb-[5px]">
           <Image
             src="/icons/ph_read-cv-logo-bold.svg"
             alt={content.title}
@@ -74,42 +74,49 @@ export default function TodaysJourneySection({
             priority
           />
           <span
-            className="font-sans text-[11px] font-semibold leading-[14px] tracking-[0.5px] uppercase"
-            style={{ color: "#7BA1B6" }}
+            className="font-sans text-xs font-semibold leading-tight tracking-[0.5px] uppercase"
+            style={{ color: "var(--color-primary-context)" }}
           >
             TODAY&apos;S JOURNEY
           </span>
         </div>
 
-        <h1 className="font-sans text-[24px] font-semibold leading-[33px] text-text-heading mb-[12px]">
+        <h1 className="font-sans text-display font-semibold leading-[33px] text-text-heading mb-[12px]">
           {content.title}
         </h1>
 
-        <p className="font-sans text-[14px] font-regular leading-[22px] text-text-body mb-[24px]">
+        <p
+          className="font-sans text-base font-regular text-text-body mb-journey-section text-justify"
+          style={{ lineHeight: "28px" }}
+        >
           {content.description}
         </p>
 
         <div
-          className="rounded-[6px] border-l-[4px] px-[16px] py-[15px] mb-[24px]"
+          className="rounded-[6px] border-l-[4px] px-6 py-[15px] mb-journey-section"
           style={{
-            borderLeftColor: "#7BA1B6",
-            backgroundColor: "#F3F7FA",
+            borderLeftColor: "var(--color-primary-context)",
+            backgroundColor: "var(--color-surface-scripture)",
           }}
         >
-          <p className="font-sans text-[11px] font-semibold leading-[15px] tracking-[0.5px] uppercase text-text-heading mb-[9px]">
+          <p className="font-sans text-xs font-semibold leading-compact tracking-[0.5px] uppercase text-text-heading mb-[9px]">
             CORE SCRIPTURE
           </p>
-          <p className="font-sans text-[12px] font-regular leading-[18px] text-text-body mb-[6px]">
+          <p className="font-sans text-sm font-regular leading-normal text-text-body mb-[6px]">
             {content.scriptureText}
           </p>
-          <p className="font-sans text-[12px] font-semibold leading-[15px] text-primary">
+          <p className="font-sans text-sm font-semibold leading-compact text-primary">
             {content.scriptureReference}
           </p>
         </div>
 
         <div className="flex flex-col gap-[24px]">
           {content.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="font-sans text-[14px] font-regular leading-[22px] text-text-body">
+            <p
+              key={idx}
+              className="font-sans text-base font-regular text-text-body text-justify"
+              style={{ lineHeight: "28px" }}
+            >
               {paragraph}
             </p>
           ))}
@@ -117,25 +124,34 @@ export default function TodaysJourneySection({
       </div>
 
       {/* Fixed Footer Navigation */}
-      <div className="px-[21px] py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
-        {/* Dots Centered */}
-        <div className="flex items-center gap-[10px]">
-          <div className="w-[10px] h-[10px] rounded-full bg-[#335E78]" />
+      <div className="px-9 py-[25px] bg-background border-t border-slate-100 flex items-center justify-center relative">
+        {/* Dots Centered — 5 dots, 1st active */}
+        <div className="flex items-center gap-1h">
+          <div className="w-4 h-4 rounded-full bg-primary" />
           <button onClick={() => scrollToSection(1)} aria-label="Go to Context">
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
           <button onClick={() => scrollToSection(2)} aria-label="Go to Insight">
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
-          <button onClick={() => scrollToSection(3)} aria-label="Go to Reflection">
-            <div className="w-[10px] h-[10px] rounded-full bg-[#C4C4C4]" />
+          <button
+            onClick={() => scrollToSection(3)}
+            aria-label="Go to Personal Application"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
+          </button>
+          <button
+            onClick={() => scrollToSection(4)}
+            aria-label="Go to Guided Prayer"
+          >
+            <div className="w-4 h-4 rounded-full bg-neutral" />
           </button>
         </div>
 
         {/* Right Arrow */}
         <button
           onClick={() => scrollToSection(1)}
-          className="absolute right-[21px] w-[30px] h-[30px] flex items-center justify-center cursor-pointer"
+          className="absolute right-[21px] w-journey-control h-journey-control flex items-center justify-center cursor-pointer"
         >
           <svg
             width="24"
@@ -146,7 +162,7 @@ export default function TodaysJourneySection({
           >
             <path
               d="M5 12H19M19 12L12 5M19 12L12 19"
-              stroke="#335E78"
+              stroke="var(--color-primary)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"

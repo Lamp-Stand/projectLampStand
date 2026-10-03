@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as discovery from "../discovery.js";
@@ -16,6 +17,7 @@ import type * as feedback from "../feedback.js";
 import type * as http from "../http.js";
 import type * as otp_ResendOTP from "../otp/ResendOTP.js";
 import type * as paths from "../paths.js";
+import type * as reminders from "../reminders.js";
 import type * as seed from "../seed.js";
 import type * as users from "../users.js";
 import type * as waitlist from "../waitlist.js";
@@ -28,6 +30,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   auth: typeof auth;
   crons: typeof crons;
   discovery: typeof discovery;
@@ -36,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "otp/ResendOTP": typeof otp_ResendOTP;
   paths: typeof paths;
+  reminders: typeof reminders;
   seed: typeof seed;
   users: typeof users;
   waitlist: typeof waitlist;

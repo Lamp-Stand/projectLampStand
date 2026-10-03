@@ -8,7 +8,8 @@ import { Id } from "@/convex/_generated/dataModel";
 import TodaysJourneySection from "../components/TodaysJourneySection";
 import ContextSection from "../components/ContextSection";
 import InsightSection from "../components/InsightSection";
-import ReflectionSection from "../components/ReflectionSection";
+import PersonalApplicationSection from "../components/ApplicationSection";
+import GuidedPrayerSection from "../components/GuidedPrayerSection";
 
 export default function JourneyFlowPage() {
   const params = useParams<{ id: string }>();
@@ -22,7 +23,7 @@ export default function JourneyFlowPage() {
   // Fetch real session content from Convex
   const sessionData = useQuery(
     api.paths.getSessionContent,
-    sessionId ? { sessionId } : "skip"
+    sessionId ? { sessionId } : "skip",
   );
 
   const scrollToSection = (index: number) => {
@@ -51,7 +52,7 @@ export default function JourneyFlowPage() {
   if (!sessionId || sessionData === undefined) {
     return (
       <div className="flex items-center justify-center h-[100dvh]">
-        <div className="w-8 h-8 border-4 border-[#335E78] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -83,17 +84,27 @@ export default function JourneyFlowPage() {
   };
 
   const insightContent = {
-    coreInsight: "Insight into God's Character",
+    coreInsight: sessionData.insightText
+      ? sessionData.insightText.split(".")[0] + "."
+      : "God is Compassionate & Gracious",
     title: "What this Reveals About God",
     paragraphs: sessionData.insightText
       ? [sessionData.insightText]
       : ["Insight coming soon."],
   };
 
-  const reflectionContent = {
-    title: "How does today's session apply to you?",
-    guidedPrayer: sessionData.guidedPrayer ?? "",
-    reflectionQuestions: sessionData.reflectionQuestions ?? [],
+  const personalApplicationContent = {
+    title: "Formation Questions",
+    questions: sessionData.reflectionQuestions ?? [
+      "What area of your life feels most uncertain right now?",
+      "How do you usually respond when you don't have control?",
+      "What would it look like to trust God in this situation?",
+    ],
+  };
+
+  const guidedPrayerContent = {
+    title: "Talk to God",
+    prayerText: sessionData.guidedPrayer ?? "",
   };
 
   return (
@@ -127,12 +138,19 @@ export default function JourneyFlowPage() {
           isActive={activeIndex === 2}
           content={insightContent}
         />
-        <ReflectionSection
+        <PersonalApplicationSection
           id={id}
-          sessionId={sessionId}
           scrollToSection={scrollToSection}
           isActive={activeIndex === 3}
-          content={reflectionContent}
+          content={personalApplicationContent}
+        />
+        <GuidedPrayerSection
+          id={id}
+          sessionId={sessionId}
+          dayNumber={sessionData.dayNumber}
+          scrollToSection={scrollToSection}
+          isActive={activeIndex === 4}
+          content={guidedPrayerContent}
         />
       </div>
     </div>
