@@ -292,12 +292,22 @@ export const completeSession = mutation({
       .first();
 
     if (existingCompletion && userPath) {
-      return {
-        nextDay: userPath.currentDay,
-        pathComplete: userPath.status === "complete",
-        completedDays: userPath.completedDays,
-        isNew: false,
-      };
+      // Duplicate tap within the same playthrough — the day is already
+      // recorded on the userPath, so return the existing state silently.
+      // (This also covers a second call after Day 7, when status is
+      // already "complete".)
+      if (userPath.completedDays.includes(session.dayNumber)) {
+        return {
+          nextDay: userPath.currentDay,
+          pathComplete: userPath.status === "complete",
+          completedDays: userPath.completedDays,
+          isNew: false,
+        };
+      }
+      // Otherwise the existing record is from a previous playthrough
+      // (the path has been reset with `resetPath` while completions were
+      // preserved) — fall through so the user can complete the day again
+      // as part of the new playthrough.
     }
 
     // Now enforce that the path is active before any write
@@ -338,5 +348,53 @@ export const completeSession = mutation({
       completedDays: updatedCompletedDays,
       isNew: true,
     };
+  },
+});
+
+/**
+ * Resets the user's progress on a path so they can take it again:
+ * currentDay back to 1, completedDays cleared, status reactivated, and
+ * startedAt re-anchored so the time-based unlock rhythm starts over.
+ *
+ * Completion history (userSessionCompletions) is intentionally preserved —
+ * `completeSession` allows re-completion on a replay, and previously
+ * completed days stay in the immutable log for analytics.
+ */
+export const resetPath = mutation({
+  args: { pathId: v.id("paths") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    const path = await ctx.db.get(args.pathId);
+    if (!path) throw new Error("PATH_NOT_FOUND");
+
+    const userPath = await ctx.db
+      .query("userPaths")
+      .withIndex("by_userId_pathId", (q) =>
+        q.eq("userId", userId).eq("pathId", args.pathId)
+      )
+      .first();
+
+    if (!userPath) throw new Error("NO_ACTIVE_PATH");
+
+    // Already fresh (never started / just reset) — no-op rather than error
+    const alreadyFresh =
+      userPath.status === "active" &&
+      userPath.currentDay === 1 &&
+      userPath.completedDays.length === 0;
+    if (alreadyFresh) {
+      return { reset: false, userPathId: userPath._id, currentDay: userPath.currentDay };
+    }
+
+    await ctx.db.patch(userPath._id, {
+      currentDay: 1,
+      completedDays: [],
+      status: "active",
+      startedAt: Date.now(),
+      completedAt: undefined,
+    });
+
+    return { reset: true, userPathId: userPath._id, currentDay: 1 };
   },
 });
