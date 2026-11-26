@@ -9,6 +9,24 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 }
 
+const DISMISSED_KEY = "lampstand_pwa_dismissed";
+
+function readDismissed(): boolean {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeDismissed(): void {
+  try {
+    localStorage.setItem(DISMISSED_KEY, "true");
+  } catch {
+    // Ignore storage errors in restricted webviews/private browsing
+  }
+}
+
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
@@ -25,16 +43,22 @@ export default function InstallPrompt() {
     }
 
     // Check if dismissed previously
-    const isDismissed = localStorage.getItem("lampstand_pwa_dismissed") === "true";
-    if (isDismissed) {
+    if (readDismissed()) {
       return;
     }
 
-    // Check if device is iOS Safari
+    // Check if device is iOS/iPadOS Safari (excluding third-party iOS browsers & in-app webviews)
     const ua = window.navigator.userAgent;
-    const isIosDevice = /iPad|iPhone|iPod/.test(ua) && !(window as unknown as { MSStream?: unknown }).MSStream;
+    const isIosDevice =
+      (/iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
+      !(window as unknown as { MSStream?: unknown }).MSStream;
+    const isIosSafari =
+      isIosDevice &&
+      /Safari/i.test(ua) &&
+      !/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/i.test(ua);
 
-    if (isIosDevice) {
+    if (isIosSafari) {
       // Defer state update to next macrotask to avoid synchronous render cascade
       const timer = setTimeout(() => {
         setIsIOS(true);
@@ -50,26 +74,31 @@ export default function InstallPrompt() {
       setIsVisible(true);
     };
 
+    const handleAppInstalled = () => {
+      setIsVisible(false);
+      setDeferredPrompt(null);
+    };
+
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    window.addEventListener("appinstalled", handleAppInstalled);
 
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
     await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      setIsVisible(false);
-    }
+    await deferredPrompt.userChoice;
+    setIsVisible(false);
     setDeferredPrompt(null);
   };
 
   const handleDismiss = () => {
     setIsVisible(false);
-    localStorage.setItem("lampstand_pwa_dismissed", "true");
+    writeDismissed();
   };
 
   // Do not show if already installed, dismissed, or neither iOS nor prompt ready
@@ -78,7 +107,7 @@ export default function InstallPrompt() {
   }
 
   return (
-    <div className="fixed bottom-5 left-4 right-4 z-50 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all sm:left-auto sm:right-6">
+    <div className="fixed bottom-28 left-4 right-4 z-50 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur-md transition-all sm:bottom-6 sm:left-auto sm:right-6">
       <div className="flex items-start gap-3">
         {/* App Logo */}
         <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl border border-slate-100 bg-slate-50 shadow-sm">
