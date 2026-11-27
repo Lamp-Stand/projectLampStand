@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
+import InstallPrompt from "@/components/shared/InstallPrompt";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -11,9 +12,20 @@ const inter = Inter({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: "Lampstand",
   description: "Lampstand - A place for the saints to gather and worship",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Lampstand",
+  },
 };
 
 export default function RootLayout({
@@ -35,6 +47,7 @@ export default function RootLayout({
             {/* </main> */}
 
             {/* <BottomNav /> */}
+            <InstallPrompt />
           </ConvexClientProvider>
         </body>
       </html>
