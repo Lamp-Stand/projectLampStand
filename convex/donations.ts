@@ -204,6 +204,9 @@ export const verifyDonationByTransactionId = action({
     transactionId: v.string(),
   },
   handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Unauthenticated");
+
     const response = await fetch(`https://api.flutterwave.com/v3/transactions/${args.transactionId}/verify`, {
       method: "GET",
       headers: {
@@ -222,6 +225,13 @@ export const verifyDonationByTransactionId = action({
     const paymentChannel = verificationData.data?.payment_type;
 
     if (status === "successful" && donationId) {
+      // Ownership check: confirm this donation belongs to the calling user
+      const donation = await ctx.runQuery(internal.donations.getDonationById, {
+        donationId: donationId as Id<"donations">,
+      });
+      if (!donation) throw new Error("Donation not found");
+      if (donation.userId !== userId) throw new Error("Forbidden: donation does not belong to you");
+
       await ctx.runMutation(internal.donations.completeDonationFlutterwave, {
         donationId: donationId as Id<"donations">,
         transactionId: args.transactionId,
@@ -239,6 +249,13 @@ export const cancelSubscription = action({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new Error("Unauthenticated");
+
+    // Ownership check: confirm this subscription belongs to the calling user
+    const donation = await ctx.runQuery(internal.donations.getDonationBySubscriptionId, {
+      subscriptionId: args.subscriptionId,
+    });
+    if (!donation) throw new Error("Subscription not found");
+    if (donation.userId !== userId) throw new Error("Forbidden: subscription does not belong to you");
 
     const response = await fetch(`https://api.flutterwave.com/v3/subscriptions/${args.subscriptionId}/cancel`, {
       method: "PUT",
@@ -639,6 +656,25 @@ export const getUserEmail = internalQuery({
     if (!args.userId) return "";
     const user = await ctx.db.get(args.userId);
     return user?.email || "";
+  },
+});
+
+export const getDonationById = internalQuery({
+  args: { donationId: v.id("donations") },
+  handler: async (ctx, args) => {
+    return await ctx.db.get(args.donationId);
+  },
+});
+
+export const getDonationBySubscriptionId = internalQuery({
+  args: { subscriptionId: v.string() },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("donations")
+      .withIndex("by_flutterwaveSubscriptionId", (q) =>
+        q.eq("flutterwaveSubscriptionId", args.subscriptionId)
+      )
+      .first();
   },
 });
 

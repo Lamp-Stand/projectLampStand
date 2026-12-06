@@ -540,7 +540,7 @@ export const checkAndSendReminders = internalAction({
  * Test action to send a preview of any email type directly to a target address.
  * Run using: npx convex run reminders:sendReminderPreview '{"email": "your-email@gmail.com", "type": "daily", "day": 1}'
  */
-export const sendReminderPreview = action({
+export const sendReminderPreview = internalAction({
   args: {
     email: v.string(),
     type: v.union(v.literal("welcome"), v.literal("daily"), v.literal("reengagement")),

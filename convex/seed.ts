@@ -1,4 +1,4 @@
-import { MutationCtx, mutation } from "./_generated/server";
+import { MutationCtx, internalMutation } from "./_generated/server";
 import { Id } from "./_generated/dataModel";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -208,7 +208,7 @@ const OTHER_PATHS = [
 // seedPaths — safe, one-time seed. Skips if paths already exist.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const seedPaths = mutation({
+export const seedPaths = internalMutation({
   args: {},
   handler: async (ctx) => {
     const existing = await ctx.db.query("paths").take(1);
@@ -226,7 +226,7 @@ export const seedPaths = mutation({
 // Run: npx convex run seed:clearAndReseed
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const clearAndReseed = mutation({
+export const clearAndReseed = internalMutation({
   args: {},
   handler: async (ctx) => {
     // Wipe tables that reference paths
@@ -300,7 +300,7 @@ async function _seed(ctx: MutationCtx) {
 // Run: npx convex run seed:seedLemonSqueezyVariants
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const seedLemonSqueezyVariants = mutation({
+export const seedLemonSqueezyVariants = internalMutation({
   args: {},
   handler: async (ctx) => {
     const existing = await ctx.db.query("lemonSqueezyVariantMaps").collect();
@@ -418,7 +418,7 @@ export const seedLemonSqueezyVariants = mutation({
 // Run: npx convex run seed:seedFlutterwavePlans
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const seedFlutterwavePlans = mutation({
+export const seedFlutterwavePlans = internalMutation({
   args: {},
   handler: async (ctx) => {
     const existing = await ctx.db.query("flutterwavePlanMaps").collect();

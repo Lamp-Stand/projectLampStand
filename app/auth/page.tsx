@@ -6,18 +6,16 @@ import Input from "@/components/ui/input";
 import Button from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
 import Loader from "@/components/ui/loader";
 
 // Must match AUTH_DEV_BYPASS_CODE set in your Convex env.
 // Run once: npx convex env set AUTH_DEV_BYPASS_CODE 0000
+// If Dev Login fails on duplicate codes: npx convex run users:cleanupDevBypassCodes
 const DEV_BYPASS_CODE = "0000";
 
 const Page = () => {
   const router = useRouter();
   const { signIn } = useAuthActions();
-  const cleanupDevBypassCodes = useMutation(api.users.cleanupDevBypassCodes);
 
   const [email, setEmail] = useState("");
   const [currentStep, setCurrentStep] = useState(1);
@@ -88,12 +86,6 @@ const Page = () => {
     }
     setError(null);
     setIsLoading(true);
-
-    try {
-      await cleanupDevBypassCodes();
-    } catch (e) {
-      console.warn("Bypass code cleanup failed", e);
-    }
 
     // ── Step 1: Send OTP — retry up to 3× because the first attempt can fail
     // with 400 when the CSRF/session state is stale after a Convex dev-server
