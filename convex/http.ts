@@ -1,6 +1,7 @@
 import { httpRouter } from "convex/server";
 import { auth } from "./auth";
 import { flutterwaveWebhook } from "./webhook";
+import { getPaths, publishSession } from "./studioPublish";
 // import { lemonSqueezyWebhook } from "./webhook";
 
 const http = httpRouter();
@@ -13,6 +14,10 @@ http.route({
   method: "POST",
   handler: flutterwaveWebhook,
 });
+
+// Lampstand Studio publishing (see convex/studioPublish.ts)
+http.route({ path: "/studio/paths", method: "GET", handler: getPaths });
+http.route({ path: "/studio/publish", method: "POST", handler: publishSession });
 
 /*
 http.route({
