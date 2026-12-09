@@ -261,4 +261,83 @@ export default defineSchema({
     email: v.string(),
     joinedAt: v.number(),
   }).index("by_email", ["email"]),
+
+  // ── System 6: Lampstand Studio (writing + review workflow) ─────────────
+  // Drafts live here until a theologian approves them and an admin publishes
+  // them into `sessions`. Nothing in this system is read by the user-facing
+  // app until publish, so Studio never changes what users see on its own.
+
+  // Who may use Studio, and in which role. Admins (users.role === "admin")
+  // have every capability without needing a row here.
+  studioMembers: defineTable({
+    userId: v.id("users"),
+    roles: v.array(
+      v.union(v.literal("writer"), v.literal("editor"), v.literal("theologian")),
+    ),
+    addedBy: v.id("users"),
+    addedAt: v.number(),
+  }).index("by_userId", ["userId"]),
+
+  // One draft per path per day, created when an admin assigns a path.
+  studioDrafts: defineTable({
+    pathId: v.id("paths"),
+    dayNumber: v.number(),
+    writerId: v.id("users"),
+    // drafting → editing → theology → approved → published
+    status: v.union(
+      v.literal("drafting"),
+      v.literal("editing"),
+      v.literal("theology"),
+      v.literal("approved"),
+      v.literal("published"),
+    ),
+    // Content fields mirror `sessions`. All optional so a writer can save
+    // half-finished work; checks decide when a draft may move forward.
+    title: v.optional(v.string()),
+    scriptureReference: v.optional(v.string()),
+    scriptureVerse: v.optional(v.string()),
+    scriptureContext: v.optional(v.string()),
+    insightText: v.optional(v.string()),
+    applicationText: v.optional(v.string()),
+    reflectionQuestions: v.optional(v.array(v.string())),
+    guidedPrayer: v.optional(v.string()),
+    // Bumped on every save; used to stop two people overwriting each other.
+    revision: v.number(),
+    updatedAt: v.number(),
+    updatedBy: v.id("users"),
+    publishedAt: v.optional(v.number()),
+    publishedSessionId: v.optional(v.id("sessions")),
+  }).index("by_pathId_dayNumber", ["pathId", "dayNumber"])
+    .index("by_writerId", ["writerId"])
+    .index("by_status", ["status"]),
+
+  studioComments: defineTable({
+    draftId: v.id("studioDrafts"),
+    authorId: v.id("users"),
+    body: v.string(),
+    kind: v.union(
+      v.literal("comment"),
+      v.literal("changes_requested"),
+      v.literal("approved"),
+    ),
+    createdAt: v.number(),
+  }).index("by_draftId", ["draftId"]),
+
+  // Snapshot taken whenever a draft changes stage, so earlier wording can
+  // always be recovered.
+  studioVersions: defineTable({
+    draftId: v.id("studioDrafts"),
+    revision: v.number(),
+    reason: v.string(),
+    title: v.optional(v.string()),
+    scriptureReference: v.optional(v.string()),
+    scriptureVerse: v.optional(v.string()),
+    scriptureContext: v.optional(v.string()),
+    insightText: v.optional(v.string()),
+    applicationText: v.optional(v.string()),
+    reflectionQuestions: v.optional(v.array(v.string())),
+    guidedPrayer: v.optional(v.string()),
+    savedBy: v.id("users"),
+    savedAt: v.number(),
+  }).index("by_draftId", ["draftId"]),
 });

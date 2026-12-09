@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   LayoutDashboard,
+  PenLine,
   Users,
 } from "lucide-react";
 import Image from "next/image";
@@ -12,6 +13,7 @@ import { usePathname } from "next/navigation";
 const navigation = [
   { label: "Overview", href: "/admin", icon: LayoutDashboard },
   { label: "Users", href: "/admin/users", icon: Users },
+  { label: "Studio", href: "/studio", icon: PenLine },
 ];
 
 export default function AdminSidebar() {
